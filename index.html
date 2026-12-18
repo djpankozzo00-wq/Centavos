@@ -197,7 +197,7 @@ h1 em{color:#ff7958}
     {name:"Monitor LG UltraWide 29”",cat:"INFORMÁTICA · LG",img:"https://www.lg.com/content/dam/channel/wcms/br/images/monitores/29wq600-w_awz_essp_br_c/gallery/large01.jpg",price:1099},
     {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://m.media-amazon.com/images/I/61Iz2yy2CKL._AC_SL1000_.jpg",price:799}
   ];
-  var reserveIndex=0;
+  var reserveIndex=0;try{reserveIndex=parseInt(localStorage.getItem("centavo_reserve_index"),10)||0;}catch(e){}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
     c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;if(admin)dashboard();
@@ -215,13 +215,13 @@ h1 em{color:#ff7958}
   }
   function replaceSoldProduct(c){
     if(!reserveProducts.length)return;
-    var p=reserveProducts[reserveIndex%reserveProducts.length];reserveIndex++;
+    var productIndex=reserveIndex%reserveProducts.length,p=reserveProducts[productIndex];reserveIndex++;
     c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;
     c.value=p.price;c.bids=0;c.time=seconds;c.last=null;c.finalBid=0;c.active=true;
     c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.banner.textContent="";
     if(c.count)c.count.textContent="0";
     if(c.feed)c.feed.innerHTML="";
-    try{localStorage.removeItem("centavo_final_"+c.index);localStorage.setItem("centavo_reserve_index",String(reserveIndex));}catch(e){}
+    try{localStorage.removeItem("centavo_final_"+c.index);localStorage.setItem("centavo_product_slot_"+c.index,String(productIndex));localStorage.setItem("centavo_reserve_index",String(reserveIndex));}catch(e){}
     render(c);
   }
   function finish(c,finalReached){
@@ -246,6 +246,7 @@ h1 em{color:#ff7958}
       cards.push({element:e,image:e.querySelector(".p img"),name:e.querySelector(".n"),category:e.querySelector(".cat"),index:cards.length,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null,finalBid:(function(){try{return parseInt(localStorage.getItem("centavo_final_"+cards.length),10)||0;}catch(e){return 0;}})()});
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
+    cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
     cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active)return;c.time--;if(c.time<=0)finish(c);else render(c);});},1000);
     setInterval(function(){var active=cards.filter(function(c){return c.active;});if(!active.length)return;var first=cards[0],target=Math.random()<0.6&&first.active?first:active[Math.floor(Math.random()*active.length)];bid(target,names[Math.floor(Math.random()*names.length)],false);},1100);
