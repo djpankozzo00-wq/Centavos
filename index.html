@@ -174,12 +174,14 @@ h1 em{color:#ff7958}
 <div style="font-size:10px;letter-spacing:2px;color:#ff9a7f;font-weight:800;margin-bottom:12px">LEILÃO DE CENTAVOS</div>
 <h2>Crie sua conta</h2><p>Preencha os dados abaixo para entrar no leilão.</p>
 <form id="temporaryForm">
-<label for="entryName">Seu nome</label><input id="entryName" maxlength="40" autocomplete="name" required placeholder="Seu nome">
-<label for="entryUser">Nome de usuário</label><input id="entryUser" maxlength="20" autocomplete="username" required placeholder="Escolha um usuário">
-<label for="entryPassword">Senha de 4 dígitos</label><input id="entryPassword" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required placeholder="••••">
-<button class="b" type="submit" style="width:100%;margin-top:18px">Criar conta e entrar</button><div id="entryError"></div>
+<label for="entryName" id="nameLabel">Seu nome</label><input id="entryName" maxlength="40" autocomplete="name" required placeholder="Seu nome">
+<label for="entryUser">Nome de usuário</label><input id="entryUser" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="3 a 24 letras, números ou _">
+<label for="entryEmail">E-mail</label><input id="entryEmail" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com">
+<label for="entryPassword">Senha (mínimo 8 caracteres)</label><input id="entryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Crie uma senha segura">
+<button class="b" id="authSubmit" type="submit" style="width:100%;margin-top:18px">Criar conta</button>
+<button id="authSwitch" type="button" style="width:100%;margin-top:9px;background:transparent;border:1px solid #43516a;color:#dce5f4;border-radius:9px;padding:11px">Já tenho conta — entrar</button><div id="entryError"></div>
 </form>
-<div class="entry-note">Conta temporária: os dados do cadastro não são enviados a um servidor. Ao fechar esta aba ou tocar em “Sair”, a sessão é apagada. Esta versão não mantém contas permanentes.</div>
+<div class="entry-note">Sua conta e seu saldo ficam salvos na nuvem. Use um e-mail válido e uma senha segura. Você poderá entrar em outros aparelhos com os mesmos dados.</div>
 </div></div>
 
 <div class="w">
@@ -234,16 +236,17 @@ h1 em{color:#ff7958}
 
 <div class="pn" id="pn">
 <button class="x" id="px">×</button>
-<div id="gate"><h2>Painel</h2><input id="pin" type="password" maxlength="4" placeholder="••••"><button id="pinb">Entrar</button><div id="er"></div></div>
+<div id="gate"><h2>Painel administrativo</h2><div id="er">Acesso exclusivo para a conta administradora.</div></div>
 <div id="dash" style="display:none">
 <h2>Arrecadação ao vivo</h2>
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
-<div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Esta versão é uma demonstração local: os créditos ficam salvos somente neste navegador e não são sincronizados com outros dispositivos ou usuários.</small></div>
+<div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
 </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
 (function(){
   function id(x){return document.getElementById(x);}
@@ -274,12 +277,12 @@ h1 em{color:#ff7958}
     if(!c.feed)return;c.feed.innerHTML="<b>"+(name==="você"?"Você":"🤖 "+name+" (lance automático)")+"</b> deu um lance em "+money(c.value)+"<br>"+c.feed.innerHTML;
     if(c.feed.innerHTML.length>260){var cut=c.feed.innerHTML.lastIndexOf("<b>");if(cut>0)c.feed.innerHTML=c.feed.innerHTML.slice(0,cut);}
   }
-  function bid(c,name,personal){
-    if(!c.active)return;
-    if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;saveBalance();mine++;updateBalanceDisplay();if(id("me"))id("me").textContent="seus: "+mine;}
-    c.value++;c.bids++;c.time=seconds;c.last=name;if(!personal)activeBots[name]=true;
-    if(c.finalBid>0&&c.value>=c.finalBid){c.value=c.finalBid;addHistory(c,name);render(c);finish(c,true);return;}
-    addHistory(c,name);render(c);
+  async function bid(c){
+    if(!c.active||!c.auctionId)return;
+    c.button.disabled=true;
+    try{const result=await sb.rpc("place_bid",{p_auction_id:c.auctionId});if(result.error)throw result.error;await Promise.all([loadAuction(c),loadBids(c),loadWallet()]);}
+    catch(err){alert(err.message||"Não foi possível registrar o lance.");}
+    finally{c.button.disabled=!c.active;}
   }
   function replaceSoldProduct(c){
     if(!reserveProducts.length)return;
@@ -339,31 +342,25 @@ h1 em{color:#ff7958}
   }
 
 
+  var SUPABASE_URL="https://twoisxcaypzoqtbhukyz.supabase.co";
+  var SUPABASE_KEY="sb_publishable_rbrpIm-heJqexLgDXNrpvQ_lFakQpkz";
+  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  var currentUser=null,currentProfile=null,authMode="signup",realtimeChannel=null;
+  async function loadWallet(){if(!currentUser)return;const r=await sb.from("wallets").select("balance_cents").eq("user_id",currentUser.id).single();if(r.error)throw r.error;balance=Number(r.data.balance_cents)||0;updateBalanceDisplay();}
+  async function loadProfile(){if(!currentUser)return;const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw r.error;currentProfile=r.data;currentUsername=r.data.username;admin=r.data.role==="admin";id("sessionUser").textContent=r.data.display_name+" (@"+r.data.username+")";id("sessionStrip").style.display="flex";id("temporaryEntry").style.display="none";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";}await loadWallet();}
+  async function loadBids(c){if(!c.auctionId)return;const r=await sb.from("bids").select("id,user_id,amount_cents,created_at,profiles(display_name,username)").eq("auction_id",c.auctionId).order("created_at",{ascending:false}).limit(30);if(r.error)throw r.error;c.bids=r.data.length;const people=new Set(r.data.map(x=>x.user_id));if(id("peopleCount"))id("peopleCount").textContent=people.size;if(id("me"))id("me").textContent="seus: "+r.data.filter(x=>x.user_id===currentUser.id).length;if(c.count)c.count.textContent=c.bids;if(c.feed)c.feed.innerHTML=r.data.slice(0,5).map(x=>"<b>"+(x.user_id===currentUser.id?"Você":(x.profiles?.display_name||"Participante"))+"</b> deu um lance em "+money(x.amount_cents)).join("<br>");}
+  async function loadAuction(c){const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();if(r.error)throw r.error;if(!r.data){c.active=false;c.button.disabled=true;c.button.textContent="Aguardando próximo leilão";return;}const a=r.data;c.auctionId=a.id;c.name.textContent=a.product_name;c.category.textContent=a.product_category||"LEILÃO";if(a.product_image){c.image.src=a.product_image;c.image.alt=a.product_name;}c.value=Number(a.current_bid_cents)||0;c.endsAt=new Date(a.ends_at).getTime();c.active=a.status==="active"&&c.endsAt>Date.now();c.button.disabled=!c.active;c.button.textContent=c.active?"Dar lance por R$ 1,00":"Tempo encerrado";c.banner.className=c.active?"bn":"bn on";c.banner.textContent=c.active?"":"Tempo encerrado";c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));render(c);await loadBids(c);}
+  async function refreshCloud(c){try{await loadAuction(c);await loadWallet();}catch(e){console.error(e);}}
+  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},()=>refreshCloud(c)).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).subscribe();}
   function setupTemporaryEntry(){
     var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
-    function show(user){currentUsername=String(user.username||"").toLowerCase();balance=loadBalance(currentUsername);updateBalanceDisplay();id("sessionUser").textContent=user.name+" (@"+user.username+")";overlay.style.display="none";strip.style.display="flex";}
-    try{var active=sessionStorage.getItem("centavos_session");if(active)show(JSON.parse(active));}catch(e){}
-    form.addEventListener("submit",function(event){
-      event.preventDefault();
-      var name=id("entryName").value.trim();
-      var username=id("entryUser").value.trim().replace(/\s+/g,"");
-      var password=id("entryPassword").value;
-      if(name.length<2){id("entryError").textContent="Informe seu nome.";return;}
-      if(username.length<3){id("entryError").textContent="O usuário deve ter pelo menos 3 caracteres.";return;}
-      if(!/^\d{4}$/.test(password)){id("entryError").textContent="A senha deve ter exatamente 4 números.";return;}
-      var user={name:name,username:username};
-      try{sessionStorage.setItem("centavos_session",JSON.stringify(user));}
-      catch(e){id("entryError").textContent="Não foi possível iniciar a sessão neste navegador.";return;}
-      id("entryPassword").value="";
-      show(user);
-    });
-    id("sessionExit").addEventListener("click",function(){
-      saveBalance();try{sessionStorage.removeItem("centavos_session");}catch(e){}
-      strip.style.display="none";overlay.style.display="flex";form.reset();
-      id("entryError").textContent="Sessão encerrada. A conta temporária foi apagada.";
-    });
+    function setMode(mode){authMode=mode;id("nameLabel").style.display=mode==="signup"?"block":"none";id("entryName").style.display=mode==="signup"?"block":"none";id("entryName").required=mode==="signup";id("entryUser").style.display=mode==="signup"?"block":"none";id("entryUser").required=mode==="signup";id("authSubmit").textContent=mode==="signup"?"Criar conta":"Entrar";id("authSwitch").textContent=mode==="signup"?"Já tenho conta — entrar":"Ainda não tenho conta — criar";id("entryPassword").autocomplete=mode==="signup"?"new-password":"current-password";id("entryError").textContent="";}
+    id("authSwitch").addEventListener("click",()=>setMode(authMode==="signup"?"signin":"signup"));
+    async function enterSession(session){currentUser=session.user;await loadProfile();const card=cards[0];if(card){await loadAuction(card);connectRealtime(card);}}
+    sb.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session){try{await enterSession(data.session);}catch(e){id("entryError").textContent=e.message||"Erro ao carregar sua conta.";}}}).catch(e=>{id("entryError").textContent=e.message||"Não foi possível conectar ao servidor.";});
+    form.addEventListener("submit",async function(event){event.preventDefault();const submit=id("authSubmit");submit.disabled=true;submit.textContent="Aguarde...";id("entryError").textContent="";try{const email=id("entryEmail").value.trim().toLowerCase(),password=id("entryPassword").value;let result;if(authMode==="signup"){const username=id("entryUser").value.trim().toLowerCase(),name=id("entryName").value.trim();if(name.length<2)throw new Error("Informe seu nome.");if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error("O usuário deve ter de 3 a 24 letras, números ou _.");if(password.length<8)throw new Error("A senha deve ter pelo menos 8 caracteres.");result=await sb.auth.signUp({email,password,options:{data:{username,display_name:name}}});if(result.error)throw result.error;if(!result.data.session){id("entryError").textContent="Conta criada! Confirme o e-mail enviado para ativar o acesso e depois entre.";setMode("signin");return;}}else{result=await sb.auth.signInWithPassword({email,password});if(result.error)throw result.error;}id("entryPassword").value="";await enterSession(result.data.session);}catch(e){id("entryError").textContent=e.message||"Não foi possível autenticar.";}finally{submit.disabled=false;submit.textContent=authMode==="signup"?"Criar conta":"Entrar";}});
+    id("sessionExit").addEventListener("click",async function(){await sb.auth.signOut();currentUser=null;currentProfile=null;currentUsername="";balance=0;admin=false;if(realtimeChannel){await sb.removeChannel(realtimeChannel);realtimeChannel=null;}strip.style.display="none";overlay.style.display="flex";form.reset();setMode("signup");id("dash").style.display="none";id("gate").style.display="block";});
   }
-
   function init(){
     var elements=document.querySelectorAll(".a.big");
     for(var i=0;i<elements.length;i++){
@@ -374,15 +371,15 @@ h1 em{color:#ff7958}
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
     cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
-    cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){var u={};try{u=JSON.parse(sessionStorage.getItem("centavos_session")||"{}");}catch(e){}bid(c,u.name||"você",true);});});
-    setInterval(function(){cards.forEach(function(c){if(!c.active)return;c.time--;if(c.time<=0)finish(c);else render(c);});},1000);
-    setInterval(function(){var c=cards[0];if(c&&c.active)bid(c,names[Math.floor(Math.random()*names.length)],false);},3000);
+    cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){if(!currentUser){alert("Entre na sua conta para dar um lance.");return;}bid(c);});});
+    setInterval(function(){cards.forEach(function(c){if(!c.active||!c.endsAt)return;c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));if(c.time<=0){c.active=false;c.button.disabled=true;c.button.textContent="Tempo encerrado";c.banner.className="bn on";c.banner.textContent="Tempo encerrado";}else render(c);});},1000);
+    
     var taps=0,tapReset;
-    document.querySelector(".l").addEventListener("click",function(){taps++;clearTimeout(tapReset);if(taps===5){taps=0;id("pn").className="pn on";id("pin").focus();}else{tapReset=setTimeout(function(){taps=0;},2500);}});
-    id("og").addEventListener("click",function(){id("pn").className="pn on";id("pin").focus();});
+    document.querySelector(".l").addEventListener("click",function(){taps++;clearTimeout(tapReset);if(taps===5){taps=0;id("pn").className="pn on";id("gate").style.display=admin?"none":"block";id("dash").style.display=admin?"block":"none";id("er").textContent=admin?"Conta administradora autenticada.":"Entre com uma conta autorizada como administradora.";}else{tapReset=setTimeout(function(){taps=0;},2500);}});
+    id("og").addEventListener("click",function(){id("pn").className="pn on";id("gate").style.display=admin?"none":"block";id("dash").style.display=admin?"block":"none";id("er").textContent=admin?"Conta administradora autenticada.":"Entre com uma conta autorizada como administradora.";});
     id("px").addEventListener("click",function(){id("pn").className="pn";});
-    id("pinb").addEventListener("click",function(){if(id("pin").value==="031"){id("gate").style.display="none";id("dash").style.display="block";admin=true;dashboard();}else id("er").textContent="Senha incorreta";});
-    id("grantCredit").addEventListener("click",function(){if(!admin)return;var username=id("creditUser").value.trim().replace(/\s+/g,"").toLowerCase(),raw=String(id("creditAmount").value).replace(",", "."),amount=Math.round(Number(raw)*100);var msg=id("creditMessage");if(username.length<3||!isFinite(amount)||amount<=0){msg.style.color="#ff8b7c";msg.textContent="Informe um usuário válido e um valor maior que zero.";return;}var total=loadBalance(username)+amount;try{localStorage.setItem(creditKey(username),String(total));}catch(e){msg.style.color="#ff8b7c";msg.textContent="Não foi possível salvar o saldo neste navegador.";return;}if(currentUsername===username){balance=total;updateBalanceDisplay();}msg.style.color="#8ee8aa";msg.textContent="Saldo atualizado para @"+username+": "+money(total);id("creditAmount").value="";});
+    
+    id("grantCredit").addEventListener("click",async function(){var username=id("creditUser").value.trim().replace(/\s+/g,"").toLowerCase(),raw=String(id("creditAmount").value).replace(",", "."),amount=Math.round(Number(raw)*100),msg=id("creditMessage");if(!admin){msg.style.color="#ff8b7c";msg.textContent="Acesso restrito ao administrador.";return;}if(username.length<3||!isFinite(amount)||amount<=0){msg.style.color="#ff8b7c";msg.textContent="Informe um usuário válido e um valor maior que zero.";return;}var r=await sb.rpc("admin_add_credit",{p_username:username,p_amount_cents:amount});if(r.error){msg.style.color="#ff8b7c";msg.textContent=r.error.message;return;}msg.style.color="#8ee8aa";msg.textContent="Saldo atualizado para @"+username+": "+money(r.data.balance_cents);id("creditAmount").value="";if(currentUsername===username)await loadWallet();});var msg=id("creditMessage");if(username.length<3||!isFinite(amount)||amount<=0){msg.style.color="#ff8b7c";msg.textContent="Informe um usuário válido e um valor maior que zero.";return;}var total=loadBalance(username)+amount;try{localStorage.setItem(creditKey(username),String(total));}catch(e){msg.style.color="#ff8b7c";msg.textContent="Não foi possível salvar o saldo neste navegador.";return;}if(currentUsername===username){balance=total;updateBalanceDisplay();}msg.style.color="#8ee8aa";msg.textContent="Saldo atualizado para @"+username+": "+money(total);id("creditAmount").value="";});
   }
   try{setupTemporaryEntry();setupPix();init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
 })();
