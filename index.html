@@ -164,7 +164,7 @@ h1 em{color:#ff7958}
 #entryError{min-height:17px;color:#ff8b7c;font-size:11px;margin-top:9px}
 #sessionStrip{display:none;align-items:center;gap:8px;margin:12px 0;padding:9px 11px;background:#141c2b;border:1px solid rgba(148,163,184,.18);border-radius:10px;font-size:11px;color:#cbd5e1}
 #sessionStrip button{margin-left:auto;background:#293449;border:1px solid #43516a;color:#fff;border-radius:7px;padding:7px 10px;font-size:10px}
-.admin-credit{margin-top:18px;padding:14px;background:#0b1220;border:1px solid #344258;border-radius:12px}.admin-credit h3{font-size:14px;margin:0 0 8px;color:#fff}.admin-credit p{font-size:11px;color:#a0acc0;line-height:1.5}.admin-credit label{display:block;font-size:10px;color:#cbd5e1;margin:10px 0 5px}.admin-credit input{width:100%;padding:10px;background:#141c2b;border:1px solid #344258;border-radius:8px;color:#fff}.admin-credit button{margin-top:10px}.admin-credit small{display:block;color:#91a0b6;font-size:10px;line-height:1.5;margin-top:9px}
+#productQueueList{margin-top:10px;display:grid;gap:7px}#productQueueList .queueItem{display:flex;gap:9px;align-items:center;padding:9px;background:#141c2b;border:1px solid #344258;border-radius:8px;font-size:11px;color:#e5e7eb}#productQueueList .queueNum{width:23px;height:23px;display:grid;place-items:center;background:#26364c;border-radius:50%;font-weight:700;color:#ffb020;flex:none}#productQueueList .queueMeta{margin-left:auto;color:#aab8cc;white-space:nowrap}.admin-credit{margin-top:18px;padding:14px;background:#0b1220;border:1px solid #344258;border-radius:12px}.admin-credit h3{font-size:14px;margin:0 0 8px;color:#fff}.admin-credit p{font-size:11px;color:#a0acc0;line-height:1.5}.admin-credit label{display:block;font-size:10px;color:#cbd5e1;margin:10px 0 5px}.admin-credit input{width:100%;padding:10px;background:#141c2b;border:1px solid #344258;border-radius:8px;color:#fff}.admin-credit button{margin-top:10px}.admin-credit small{display:block;color:#91a0b6;font-size:10px;line-height:1.5;margin-top:9px}
 
 
 body:not(.authenticated) .w{display:none!important}
@@ -242,6 +242,7 @@ body:not(.authenticated) .w{display:none!important}
 <h2>Arrecadação ao vivo</h2>
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
+<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><button class="b" id="generateRandomProduct" type="button">＋ Gerar produto aleatório</button><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
 <div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
 </div>
@@ -267,6 +268,41 @@ body:not(.authenticated) .w{display:none!important}
     overlay.style.display="flex";
   }
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
+  function setProductImage(img,url,name,category){
+    if(!img)return;
+    img.onerror=function(){
+      this.onerror=null;
+      var label=String(name||"Produto").replace(/[<>&"]/g," ").slice(0,34);
+      var cat=String(category||"OFERTA").replace(/[<>&"]/g," ").slice(0,28);
+      var emoji=/ÁUDIO|FONE|SOM/i.test(cat)?"🎧":/CELULAR|TABLET/i.test(cat)?"📱":/GAMES/i.test(cat)?"🎮":/FOTO/i.test(cat)?"📷":/WEARABLE|RELÓGIO/i.test(cat)?"⌚":/MODA|TÊNIS/i.test(cat)?"👟":/INFORMÁTICA/i.test(cat)?"💻":"🎁";
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25364d"/><stop offset="1" stop-color="#101722"/></linearGradient></defs><rect width="800" height="560" rx="28" fill="url(#g)"/><circle cx="400" cy="220" r="125" fill="#ffffff" fill-opacity=".07"/><text x="400" y="265" font-size="150" text-anchor="middle">'+emoji+'</text><text x="400" y="430" fill="#ffffff" font-family="Arial,sans-serif" font-size="34" font-weight="bold" text-anchor="middle">'+label+'</text><text x="400" y="480" fill="#ffb020" font-family="Arial,sans-serif" font-size="22" text-anchor="middle">'+cat+'</text></svg>';
+      this.src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+    };
+    img.src=url||"";
+  }
+  async function loadProductQueue(){
+    if(!admin)return;
+    var list=id("productQueueList");if(!list)return;
+    list.innerHTML="<small>Carregando fila...</small>";
+    var r=await sb.rpc("admin_list_product_queue");
+    if(r.error){list.textContent=r.error.message;return;}
+    var items=Array.isArray(r.data)?r.data:[];
+    if(!items.length){list.innerHTML="<small style='color:#91a0b6'>A fila está vazia. Gere um produto para adicionar à sequência.</small>";return;}
+    list.innerHTML=items.map(function(p,i){return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><span>'+String(p.product_name).replace(/[<>&"]/g," ")+'</span><span class="queueMeta">'+money(Number(p.reference_price_cents)||0)+'</span></div>';}).join("");
+  }
+  async function generateRandomProduct(){
+    var btn=id("generateRandomProduct"),msg=id("productQueueMessage");
+    if(!admin){showNotice("Acesso restrito ao administrador.");return;}
+    btn.disabled=true;btn.textContent="Gerando produto...";
+    try{
+      var r=await sb.rpc("admin_generate_random_product");
+      if(r.error)throw r.error;
+      msg.textContent="Produto adicionado à fila: "+r.data.product_name;
+      await loadProductQueue();
+      var card=cards[0];if(card&&!card.auctionId){await loadAuction(card);}
+    }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível gerar o produto.";}
+    finally{btn.disabled=false;btn.textContent="＋ Gerar produto aleatório";}
+  }
   var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   var reserveProducts=[
     {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://assets.nintendo.com/image/upload/f_auto/q_auto/dpr_1.5/c_scale,w_1200/ncom/en_US/switch/site-design/oled-model/gallery/white/1",price:1890},
@@ -383,7 +419,7 @@ body:not(.authenticated) .w{display:none!important}
     c.auctionId=a.id;
     if(changed){c.advancing=false;c.finalBid=0;activeBots={};mine=0;if(id("me"))id("me").textContent="seus: 0";if(id("peopleCount"))id("peopleCount").textContent="0";if(c.feed)c.feed.innerHTML="";}
     c.name.textContent=a.product_name;c.category.textContent=a.product_category||"LEILÃO";
-    if(a.product_image){c.image.src=a.product_image;c.image.alt=a.product_name;}
+    if(a.product_image){c.image.alt=a.product_name;setProductImage(c.image,a.product_image,a.product_name,a.product_category);}
     c.value=Number(a.current_bid_cents)||0;c.endsAt=new Date(a.ends_at).getTime();
     c.active=a.status==="active"&&c.endsAt>Date.now();c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
     c.button.disabled=!c.active;c.button.textContent=c.active?"Dar lance por R$ 1,00":"Tempo encerrado";
@@ -412,12 +448,13 @@ body:not(.authenticated) .w{display:none!important}
     var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
     function setMode(mode){authMode=mode;id("entryUser").style.display="block";id("entryUser").required=true;id("authSubmit").textContent=mode==="signup"?"Criar conta e entrar":"Entrar";id("authSwitch").textContent=mode==="signup"?"Já tenho conta — entrar":"Ainda não tenho conta — criar";id("entryPassword").autocomplete=mode==="signup"?"new-password":"current-password";id("entryError").textContent="";}
     id("authSwitch").addEventListener("click",()=>setMode(authMode==="signup"?"signin":"signup"));
-    async function enterSession(session){currentUser=session.user;await loadProfile();const card=cards[0];if(card){await loadAuction(card);connectRealtime(card);startAutomaticBids(card);}}
+    async function enterSession(session){currentUser=session.user;await loadProfile();if(admin)await loadProductQueue();const card=cards[0];if(card){await loadAuction(card);connectRealtime(card);startAutomaticBids(card);}}
     sb.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session){try{await enterSession(data.session);}catch(e){id("entryError").textContent=e.message||"Erro ao carregar sua conta.";}}}).catch(e=>{id("entryError").textContent=e.message||"Não foi possível conectar ao servidor.";});
     form.addEventListener("submit",async function(event){event.preventDefault();const submit=id("authSubmit");submit.disabled=true;submit.textContent="Aguarde...";id("entryError").textContent="";try{const username=id("entryUser").value.trim().toLowerCase(),password=id("entryPassword").value;if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error("Use de 3 a 24 letras, números ou _.");if(password.length<8)throw new Error("A senha deve ter pelo menos 8 caracteres.");const email=username+"@users.centavos.com";let result;if(authMode==="signup"){result=await sb.auth.signUp({email,password,options:{data:{username,display_name:username}}});if(result.error)throw result.error;if(!result.data.session){id("entryError").textContent="O cadastro precisa de confirmação de e-mail. Desative a confirmação de e-mail no Supabase para liberar a entrada imediata.";return;}}else{result=await sb.auth.signInWithPassword({email,password});if(result.error)throw result.error;}id("entryPassword").value="";await enterSession(result.data.session);}catch(e){id("entryError").textContent=e.message||"Não foi possível autenticar.";}finally{submit.disabled=false;submit.textContent=authMode==="signup"?"Criar conta e entrar":"Entrar";}});
     id("sessionExit").addEventListener("click",async function(){await sb.auth.signOut();document.body.classList.remove("authenticated");currentUser=null;currentProfile=null;currentUsername="";balance=0;admin=false;if(realtimeChannel){await sb.removeChannel(realtimeChannel);realtimeChannel=null;}if(autoBidTimer){clearTimeout(autoBidTimer);autoBidTimer=null;}strip.style.display="none";overlay.style.display="flex";form.reset();setMode("signup");id("dash").style.display="none";id("gate").style.display="block";});
   }
   function init(){
+    id("generateRandomProduct").addEventListener("click",generateRandomProduct);
     var elements=document.querySelectorAll(".a.big");
     for(var i=0;i<elements.length;i++){
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
@@ -426,6 +463,7 @@ body:not(.authenticated) .w{display:none!important}
       cards.push({element:e,image:e.querySelector(".p img"),name:e.querySelector(".n"),category:e.querySelector(".cat"),index:cards.length,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:0,time:seconds,active:true,last:null,finalBid:(function(){try{return parseInt(localStorage.getItem("centavo_final_"+cards.length),10)||0;}catch(e){return 0;}})()});
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
+    cards.forEach(function(c){setProductImage(c.image,c.image.getAttribute("src"),c.name.textContent,c.category.textContent);});
     cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
     cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){if(!currentUser){showNotice("Entre na sua conta para dar um lance.");return;}bid(c);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active||!c.endsAt)return;c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));if(c.time<=0){finish(c,true);}else render(c);});},1000);
