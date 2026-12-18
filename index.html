@@ -168,6 +168,8 @@ h1 em{color:#ff7958}
 
 
 body:not(.authenticated) .w{display:none!important}
+
+#currentAuctionAdmin{margin:12px 0;padding:13px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px}#currentAuctionAdmin .currentAdminHead{display:flex;gap:12px;align-items:center}#currentAuctionAdmin img{width:88px;height:78px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}#currentAuctionAdmin .currentAdminInfo{min-width:0;flex:1}#currentAuctionAdmin .currentAdminInfo b{display:block;color:#fff;font-size:12px;line-height:1.4}#currentAuctionAdmin .currentAdminInfo small{display:block;color:#aab8cc;font-size:10px;margin-top:5px}#markAuctionSold{width:100%;margin-top:11px;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:none}#productQueueList .queueItem{align-items:center}#productQueueList .queueThumb{width:54px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;flex:none}#productQueueList .queueText{min-width:0;flex:1}#productQueueList .queueText strong{display:block;font-size:11px;line-height:1.35;color:#fff}
 </style>
 </head>
 <body>
@@ -241,6 +243,7 @@ body:not(.authenticated) .w{display:none!important}
 <h2>Arrecadação ao vivo</h2>
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
+<div id="currentAuctionAdmin"></div>
 <div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><button class="b" id="generateRandomProduct" type="button">＋ Gerar produto aleatório</button><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
 <div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
@@ -287,7 +290,7 @@ body:not(.authenticated) .w{display:none!important}
     if(r.error){list.textContent=r.error.message;return;}
     var items=Array.isArray(r.data)?r.data:[];
     if(!items.length){list.innerHTML="<small style='color:#91a0b6'>A fila está vazia. Gere um produto para adicionar à sequência.</small>";return;}
-    list.innerHTML=items.map(function(p,i){return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><span>'+String(p.product_name).replace(/[<>&"]/g," ")+'<small style="display:block;color:#91a0b6">Mercado: '+money(Number(p.reference_price_cents)||0)+' · Inicial: '+money(Number(p.starting_bid_cents)||0)+'</small></span><span class="queueMeta">'+money(Number(p.starting_bid_cents)||0)+'</span></div>';}).join("");
+    list.innerHTML=items.map(function(p,i){var name=String(p.product_name||"Produto").replace(/[<>&"]/g," ");var image=String(p.product_image||"").replace(/["<>]/g,"");return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><img class="queueThumb" src="'+image+'" alt="'+name+'" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="queueText"><strong>'+name+'</strong><small style="display:block;color:#91a0b6">Mercado: '+money(Number(p.reference_price_cents)||0)+' · Inicial: '+money(Number(p.starting_bid_cents)||0)+'</small></span></div>';}).join("");
   }
   async function generateRandomProduct(){
     var btn=id("generateRandomProduct"),msg=id("productQueueMessage");
@@ -296,7 +299,8 @@ body:not(.authenticated) .w{display:none!important}
     try{
       var r=await sb.rpc("admin_generate_random_product");
       if(r.error)throw r.error;
-      msg.textContent="Produto adicionado à fila: "+r.data.product_name;
+      if(r.data&&r.data.success===false){msg.style.color="#ffb020";msg.textContent=r.data.message||"Não há produtos novos no catálogo.";return;}
+      msg.style.color="#8ee8aa";msg.textContent="Produto adicionado à fila: "+r.data.product_name;
       await loadProductQueue();
       var card=cards[0];if(card&&!card.auctionId){await loadAuction(card);}
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível gerar o produto.";}
@@ -367,7 +371,30 @@ body:not(.authenticated) .w{display:none!important}
     id("tr").textContent=money(revenue);id("tc").textContent=money(cost);
     var margin=revenue-cost,el=id("tm");el.textContent=(margin<0?"-":"+")+money(Math.abs(margin));el.className=margin<0?"r":"g";
     id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div><div style="margin-top:9px"><label style="font-size:10px;color:#aab8cc">Lance final (R$)</label><div style="display:flex;gap:6px;margin-top:5px"><input id="final'+i+'" type="text" inputmode="decimal" value="'+(c.finalBid>0?(c.finalBid/100).toFixed(2):"") +'" placeholder="Ex.: 150,00" style="flex:1;min-width:0;background:#0b1220;border:1px solid #344258;border-radius:7px;padding:8px;color:white"><button onclick="window.saveFinalBid('+i+')" style="background:#ff5b3b;color:white;border:0;border-radius:7px;padding:0 12px">Salvar</button></div></div></div>';}).join("");
+    var active=cards[0],box=id("currentAuctionAdmin");
+    if(box&&active&&active.auctionId){
+      var safeName=String(active.name.textContent||"Produto").replace(/[<>&"]/g," ");
+      var safeImage=String(active.image.src||"").replace(/["<>]/g,"");
+      box.innerHTML='<div style="font-size:10px;letter-spacing:1px;color:#ffb020;font-weight:800;margin-bottom:9px">PRODUTO ATUAL EM LEILÃO</div><div class="currentAdminHead"><img src="'+safeImage+'" alt="'+safeName+'" onerror="this.style.visibility=\'hidden\'"><div class="currentAdminInfo"><b>'+safeName+'</b><small>Lance atual: '+money(active.value)+' · '+(active.active?"Leilão ativo":"Leilão encerrado")+'</small></div></div><button class="b" id="markAuctionSold" type="button" '+(!active.active?"disabled":"")+'>✓ Marcar como vendido</button><small style="display:block;color:#91a0b6;font-size:9px;line-height:1.5;margin-top:7px">O comprador sorteado será fictício e identificado como simulação, não representa uma venda real.</small>';
+    }else if(box){box.innerHTML='<small style="color:#91a0b6">Nenhum produto ativo no momento.</small>';}
+
   }
+  window.markCurrentAuctionSold=async function(){
+    var c=cards[0],button=id("markAuctionSold");
+    if(!admin||!c||!c.auctionId||!c.active){showNotice("Não há leilão ativo para marcar como vendido.");return;}
+    if(!confirm("Marcar este produto como vendido em uma SIMULAÇÃO? O comprador será fictício e não haverá venda ou pagamento real."))return;
+    if(button){button.disabled=true;button.textContent="Registrando simulação...";}
+    try{
+      var r=await sb.rpc("admin_mark_auction_sold",{p_auction_id:c.auctionId});
+      if(r.error)throw r.error;
+      var buyer=r.data&&r.data.buyer_name||"Comprador fictício";
+      showNotice("SIMULAÇÃO DE VENDA concluída. Comprador fictício sorteado: "+buyer+". Nenhuma venda ou pagamento real foi realizado.");
+      await loadProductQueue();
+      await loadAuction(c);
+      dashboard();
+    }catch(e){showNotice(e.message||"Não foi possível marcar como vendido.");if(button){button.disabled=false;button.textContent="✓ Marcar como vendido";}}
+  };
+  document.addEventListener("click",function(event){if(event.target&&event.target.id==="markAuctionSold")window.markCurrentAuctionSold();});
   window.saveFinalBid=function(index){var input=id("final"+index),raw=input?String(input.value).replace(",",".").trim():"",amount=Math.round(Number(raw)*100),c=cards[index];if(!isFinite(amount)||amount<=0){showNotice("Informe um lance final válido. Exemplo: 150,00");if(input)input.focus();return;}if(amount<c.value){showNotice("O lance final precisa ser igual ou maior que o valor atual de "+money(c.value)+".");if(input)input.focus();return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();showNotice("Lance final salvo para "+c.name.textContent+": "+money(amount));};
 
   function crc16(payload){
