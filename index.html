@@ -302,7 +302,7 @@ body:not(.authenticated) .w{display:none!important}
       if(r.data&&r.data.success===false){msg.style.color="#ffb020";msg.textContent=r.data.message||"Não há produtos novos no catálogo.";return;}
       msg.style.color="#8ee8aa";msg.textContent="Produto adicionado à fila: "+r.data.product_name;
       await loadProductQueue();
-      var card=cards[0];if(card&&!card.auctionId){await loadAuction(card);}
+      var card=cards[0];if(card){await loadAuction(card);}
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível gerar o produto.";}
     finally{btn.disabled=false;btn.textContent="＋ Gerar produto aleatório";}
   }
