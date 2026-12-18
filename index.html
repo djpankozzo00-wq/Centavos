@@ -264,9 +264,6 @@ h1 em{color:#ff7958}
     {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://m.media-amazon.com/images/I/61Iz2yy2CKL._AC_SL1000_.jpg",price:799}
   ];
   var reserveIndex=0;try{reserveIndex=parseInt(localStorage.getItem("centavo_reserve_index"),10)||0;}catch(e){}
-  function creditKey(username){return "centavo_balance_"+String(username||"").toLowerCase();}
-  function loadBalance(username){try{var v=parseInt(localStorage.getItem(creditKey(username)),10);return isFinite(v)&&v>0?v:0;}catch(e){return 0;}}
-  function saveBalance(){try{if(currentUsername)localStorage.setItem(creditKey(currentUsername),String(balance));}catch(e){}}
   function updateBalanceDisplay(){id("sal").textContent=money(balance);}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
