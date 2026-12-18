@@ -287,7 +287,7 @@ body:not(.authenticated) .w{display:none!important}
     if(r.error){list.textContent=r.error.message;return;}
     var items=Array.isArray(r.data)?r.data:[];
     if(!items.length){list.innerHTML="<small style='color:#91a0b6'>A fila está vazia. Gere um produto para adicionar à sequência.</small>";return;}
-    list.innerHTML=items.map(function(p,i){return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><span>'+String(p.product_name).replace(/[<>&"]/g," ")+'</span><span class="queueMeta">'+money(Number(p.reference_price_cents)||0)+'</span></div>';}).join("");
+    list.innerHTML=items.map(function(p,i){return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><span>'+String(p.product_name).replace(/[<>&"]/g," ")+'<small style="display:block;color:#91a0b6">Mercado: '+money(Number(p.reference_price_cents)||0)+' · Inicial: '+money(Number(p.starting_bid_cents)||0)+'</small></span><span class="queueMeta">'+money(Number(p.starting_bid_cents)||0)+'</span></div>';}).join("");
   }
   async function generateRandomProduct(){
     var btn=id("generateRandomProduct"),msg=id("productQueueMessage");
