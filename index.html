@@ -159,6 +159,57 @@ h1 em{color:#ff7958}
 <div><span class="tm">00:15</span></div>
 <button class="b">Lance R$ 1,00</button>
 </div>
+
+<div class="gr">
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=500" alt="Console PlayStation"></div>
+<p class="n">PlayStation 5 Slim</p>
+<div class="pr">R$ 42,60</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500" alt="Notebook"></div>
+<p class="n">Notebook 15,6”</p>
+<div class="pr">R$ 56,20</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=500" alt="Smart TV"></div>
+<p class="n">Smart TV 50 polegadas</p>
+<div class="pr">R$ 38,45</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Fone de ouvido"></div>
+<p class="n">Fone Bluetooth premium</p>
+<div class="pr">R$ 8,90</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Relógio inteligente"></div>
+<p class="n">Smartwatch</p>
+<div class="pr">R$ 12,35</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500" alt="Câmera digital"></div>
+<p class="n">Câmera digital 4K</p>
+<div class="pr">R$ 27,80</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+</div>
 </div>
 <div class="ft">Centavo · demonstração</div>
 
@@ -177,7 +228,7 @@ h1 em{color:#ff7958}
 (function(){
   function id(x){return document.getElementById(x);}
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
-  var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900],balance=25,mine=0,admin=false,cards=[];
+  var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900,320000,280000,220000,12000,35000,180000],balance=25,mine=0,admin=false,cards=[];
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
     c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;if(admin)dashboard();
