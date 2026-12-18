@@ -186,6 +186,18 @@ h1 em{color:#ff7958}
   function id(x){return document.getElementById(x);}
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
   var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900,320000,280000,220000,12000,35000,429900],balance=25,mine=0,admin=false,cards=[];
+  var reserveProducts=[
+    {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://assets.nintendo.com/image/upload/f_auto/q_auto/dpr_1.5/c_scale,w_1200/ncom/en_US/switch/site-design/oled-model/gallery/white/1",price:1890},
+    {name:"Apple iPad 10ª geração 64GB",cat:"TABLETS · APPLE",img:"https://www.apple.com/v/ipad-10.9/d/images/overview/hero/hero__ecv973e6x9me_large.jpg",price:2290},
+    {name:"Samsung Galaxy Buds3",cat:"ÁUDIO · SAMSUNG",img:"https://images.samsung.com/is/image/samsung/p6pim/br/sm-r530nzaazto/gallery/br-galaxy-buds3-r530-sm-r530nzaazto-542968467?$650_519_PNG$",price:699},
+    {name:"Câmera Canon EOS R50",cat:"FOTOGRAFIA · CANON",img:"https://www.canon-europe.com/media/eos-r50-bk-front-rf-s18-45mm-f4-5-6-3-is-stm_tcm14-2400104.png",price:4590},
+    {name:"Xiaomi Redmi Note 13 256GB",cat:"CELULARES · XIAOMI",img:"https://i01.appmifile.com/webfile/globalimg/products/pc/redmi-note-13/specs-header.png",price:1290},
+    {name:"Echo Dot 5ª geração",cat:"CASA INTELIGENTE · AMAZON",img:"https://m.media-amazon.com/images/I/714Rq4k05UL._AC_SL1000_.jpg",price:429},
+    {name:"Controle Xbox sem fio",cat:"GAMES · MICROSOFT",img:"https://compass-ssl.xbox.com/assets/2d/0e/2d0e2a2b-2c4a-4d3e-9c88-4f1a1e5a0c2b.jpg?n=Accessories-Hub_Content-Placement-0_2_558x498.jpg",price:399},
+    {name:"Monitor LG UltraWide 29”",cat:"INFORMÁTICA · LG",img:"https://www.lg.com/content/dam/channel/wcms/br/images/monitores/29wq600-w_awz_essp_br_c/gallery/large01.jpg",price:1099},
+    {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://m.media-amazon.com/images/I/61Iz2yy2CKL._AC_SL1000_.jpg",price:799}
+  ];
+  var reserveIndex=0;
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
     c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;if(admin)dashboard();
@@ -201,10 +213,21 @@ h1 em{color:#ff7958}
     if(c.finalBid>0&&c.value>=c.finalBid){c.value=c.finalBid;addHistory(c,name);render(c);finish(c,true);return;}
     addHistory(c,name);render(c);
   }
+  function replaceSoldProduct(c){
+    if(!reserveProducts.length)return;
+    var p=reserveProducts[reserveIndex%reserveProducts.length];reserveIndex++;
+    c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;
+    c.value=p.price;c.bids=0;c.time=seconds;c.last=null;c.finalBid=0;c.active=true;
+    c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.banner.textContent="";
+    if(c.count)c.count.textContent="0";
+    if(c.feed)c.feed.innerHTML="";
+    try{localStorage.removeItem("centavo_final_"+c.index);localStorage.setItem("centavo_reserve_index",String(reserveIndex));}catch(e){}
+    render(c);
+  }
   function finish(c,finalReached){
-    c.active=false;c.button.disabled=true;c.button.textContent=finalReached?"Lance final atingido":(c.last==="você"?"Arrematado por você":"Arrematado por @"+(c.last||"—"));
+    c.active=false;c.button.disabled=true;c.button.textContent=finalReached?"Produto vendido!":(c.last==="você"?"Arrematado por você":"Arrematado por @"+(c.last||"—"));
     c.banner.className="bn on";c.banner.textContent=c.button.textContent;
-    if(finalReached)return;
+    if(finalReached){setTimeout(function(){replaceSoldProduct(c);},1800);return;}
     setTimeout(function(){c.active=true;c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.value=100+Math.floor(Math.random()*8000);c.bids=50+Math.floor(Math.random()*900);c.time=seconds;c.last=null;render(c);},4000);
   }
   function dashboard(){
@@ -220,7 +243,7 @@ h1 em{color:#ff7958}
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
       if(!price||!timer||!button)continue;
       var count=e.querySelector(".st b");
-      cards.push({element:e,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null,finalBid:(function(){try{return parseInt(localStorage.getItem("centavo_final_"+cards.length),10)||0;}catch(e){return 0;}})()});
+      cards.push({element:e,image:e.querySelector(".p img"),name:e.querySelector(".n"),category:e.querySelector(".cat"),index:cards.length,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null,finalBid:(function(){try{return parseInt(localStorage.getItem("centavo_final_"+cards.length),10)||0;}catch(e){return 0;}})()});
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
     cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
