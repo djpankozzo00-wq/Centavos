@@ -118,8 +118,8 @@ h1 em{color:#ff7958}
 @media(max-width:360px){.gr{grid-template-columns:1fr}}
 
 
-/* Atalho visível para acessar o painel do administrador */
-#og{display:block!important;position:fixed;top:10px;right:10px;z-index:8;background:#ff704d;color:#fff;border:0;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:800;letter-spacing:.5px;box-shadow:0 5px 16px rgba(239,68,48,.25)}
+/* Acesso visual do administrador oculto */
+#og{display:none!important}
 
 .section-head{display:flex;align-items:center;gap:10px;margin:22px 2px 11px;color:#f3f6fc;font-size:14px}
 .section-head span{font-size:9px;letter-spacing:1.5px;color:#ff9a7f;border:1px solid rgba(255,112,77,.3);background:rgba(255,112,77,.08);padding:5px 7px;border-radius:5px}
@@ -154,11 +154,11 @@ h1 em{color:#ff7958}
 </head>
 <body>
 <div class="w">
-<button class="og" id="og" type="button">ADMIN</button>
+<button class="og" id="og" type="button">⚙</button>
 <div class="h"><span class="l">CENTAVO<b>.</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
 
 <h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
-<p class="s">Conheça modelos reais de marcas conhecidas. Esta página é uma demonstração: valores e lances são fictícios.</p>
+
 
 <div class="balance-buy">
   <div class="buy-head"><span>ADICIONAR SALDO</span><b>PIX</b></div>
@@ -314,6 +314,8 @@ h1 em{color:#ff7958}
     cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active)return;c.time--;if(c.time<=0)finish(c);else render(c);});},1000);
     setInterval(function(){var active=cards.filter(function(c){return c.active;});if(!active.length)return;var first=cards[0],target=Math.random()<0.6&&first.active?first:active[Math.floor(Math.random()*active.length)];bid(target,names[Math.floor(Math.random()*names.length)],false);},1100);
+    var taps=0,tapReset;
+    document.querySelector(".l").addEventListener("click",function(){taps++;clearTimeout(tapReset);if(taps===5){taps=0;id("pn").className="pn on";id("pin").focus();}else{tapReset=setTimeout(function(){taps=0;},2500);}});
     id("og").addEventListener("click",function(){id("pn").className="pn on";id("pin").focus();});
     id("px").addEventListener("click",function(){id("pn").className="pn";});
     id("pinb").addEventListener("click",function(){if(id("pin").value==="031"){id("gate").style.display="none";id("dash").style.display="block";admin=true;dashboard();}else id("er").textContent="Senha incorreta";});
