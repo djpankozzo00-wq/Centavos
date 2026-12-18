@@ -232,7 +232,7 @@ h1 em{color:#ff7958}
   var reserveIndex=0;try{reserveIndex=parseInt(localStorage.getItem("centavo_reserve_index"),10)||0;}catch(e){}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
-    c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;if(admin)dashboard();
+    c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;
   }
   function addHistory(c,name){
     if(!c.feed)return;c.feed.innerHTML="<b>@"+name+"</b> deu um lance em "+money(c.value)+"<br>"+c.feed.innerHTML;
@@ -266,9 +266,9 @@ h1 em{color:#ff7958}
     var revenue=0,cost=0;cards.forEach(function(c,i){revenue+=c.bids*100;cost+=costs[i]||0;});
     id("tr").textContent=money(revenue);id("tc").textContent=money(cost);
     var margin=revenue-cost,el=id("tm");el.textContent=(margin<0?"-":"+")+money(Math.abs(margin));el.className=margin<0?"r":"g";
-    id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div><div style="margin-top:9px"><label style="font-size:10px;color:#aab8cc">Lance final (R$)</label><div style="display:flex;gap:6px;margin-top:5px"><input id="final'+i+'" type="number" min="0.01" step="0.01" value="'+(c.finalBid>0?(c.finalBid/100).toFixed(2):"") +'" placeholder="Ex.: 150,00" style="flex:1;min-width:0;background:#0b1220;border:1px solid #344258;border-radius:7px;padding:8px;color:white"><button onclick="window.saveFinalBid('+i+')" style="background:#ff5b3b;color:white;border:0;border-radius:7px;padding:0 12px">Salvar</button></div></div></div>';}).join("");
+    id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div><div style="margin-top:9px"><label style="font-size:10px;color:#aab8cc">Lance final (R$)</label><div style="display:flex;gap:6px;margin-top:5px"><input id="final'+i+'" type="text" inputmode="decimal" value="'+(c.finalBid>0?(c.finalBid/100).toFixed(2):"") +'" placeholder="Ex.: 150,00" style="flex:1;min-width:0;background:#0b1220;border:1px solid #344258;border-radius:7px;padding:8px;color:white"><button onclick="window.saveFinalBid('+i+')" style="background:#ff5b3b;color:white;border:0;border-radius:7px;padding:0 12px">Salvar</button></div></div></div>';}).join("");
   }
-  window.saveFinalBid=function(index){var input=id("final"+index),amount=Math.round(parseFloat(input.value)*100),c=cards[index];if(!isFinite(amount)||amount<=0){alert("Informe um lance final válido.");return;}if(amount<c.value){alert("O lance final precisa ser igual ou maior que o lance atual.");return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();};
+  window.saveFinalBid=function(index){var input=id("final"+index),raw=input?String(input.value).replace(",",".").trim():"",amount=Math.round(Number(raw)*100),c=cards[index];if(!isFinite(amount)||amount<=0){alert("Informe um lance final válido. Exemplo: 150,00");if(input)input.focus();return;}if(amount<c.value){alert("O lance final precisa ser igual ou maior que o valor atual de "+money(c.value)+".");if(input)input.focus();return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();alert("Lance final salvo para "+c.name.textContent+": "+money(amount));};
 
   function crc16(payload){
     var crc=0xFFFF;
