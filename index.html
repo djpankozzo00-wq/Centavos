@@ -128,7 +128,7 @@ h1 em{color:#ff7958}
 .section-head span{font-size:9px;letter-spacing:1.5px;color:#ff9a7f;border:1px solid rgba(255,112,77,.3);background:rgba(255,112,77,.08);padding:5px 7px;border-radius:5px}
 .section-head b{font-size:14px}
 .cat{font-size:9px;letter-spacing:.8px;color:#93a4bd;font-weight:750;margin:10px 0 5px;line-height:1.4}
-.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.gr{display:none!important}
 .gr .a{min-width:0;padding:12px}
 .gr .p{height:145px}
 .gr .n{min-height:38px;font-size:12px}
@@ -183,7 +183,7 @@ h1 em{color:#ff7958}
 
 <div class="w">
 <button class="og" id="og" type="button">⚙</button>
-<div class="h"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Martelo de leilão e moedas"><circle cx="13" cy="35" r="8" fill="#f5b942" stroke="#ffe09a" stroke-width="2"/><path d="M9 35h8M13 31v8" stroke="#9a5b13" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="34" cy="37" rx="9" ry="4" fill="#d99124" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0-2.2 4-4 9-4s9 1.8 9 4v5c0 2.2-4 4-9 4s-9-1.8-9-4z" fill="#f5b942" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0 2.2 4 4 9 4s9-1.8 9-4" fill="none" stroke="#9a5b13" stroke-width="1.5"/><g transform="rotate(-42 23 16)"><rect x="20" y="12" width="5" height="22" rx="2" fill="#d7e0ef"/><rect x="13" y="7" width="19" height="8" rx="2" fill="#ff7958" stroke="#ffd0bf" stroke-width="1.5"/></g></svg><span class="l">LEILÃO DE <b>CENTAVOS</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
+<div class="h"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Martelo de leilão e moedas"><circle cx="13" cy="35" r="8" fill="#f5b942" stroke="#ffe09a" stroke-width="2"/><path d="M9 35h8M13 31v8" stroke="#9a5b13" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="34" cy="37" rx="9" ry="4" fill="#d99124" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0-2.2 4-4 9-4s9 1.8 9 4v5c0 2.2-4 4-9 4s-9-1.8-9-4z" fill="#f5b942" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0 2.2 4 4 9 4s9-1.8 9-4" fill="none" stroke="#9a5b13" stroke-width="1.5"/><g transform="rotate(-42 23 16)"><rect x="20" y="12" width="5" height="22" rx="2" fill="#d7e0ef"/><rect x="13" y="7" width="19" height="8" rx="2" fill="#ff7958" stroke="#ffd0bf" stroke-width="1.5"/></g></svg><span class="l">LEILÃO DE <b>CENTAVOS</b></span><span class="c">saldo: <b id="sal">R$ 0,00</b></span></div>
 
 <div id="sessionStrip"><span>Conectado como <b id="sessionUser"></b></span><button type="button" id="sessionExit">Sair e apagar conta</button></div>
 <h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
@@ -214,11 +214,11 @@ h1 em{color:#ff7958}
 <div class="pr">R$ 84,37</div>
 <div><span class="tm">00:15</span></div>
 <button class="b">Dar lance por R$ 1,00</button>
-<div class="st"><span><b>1.482</b> lances</span><span><b>27</b> pessoas</span><span id="me">seus: 0</span></div>
+<div class="st"><span><b id="bidCount">0</b> lances</span><span><b id="peopleCount">0</b> participantes</span><span id="me">seus: 0</span></div>
 <div class="fd"></div>
 </div>
 </div>
-<div class="section-head"><span>CATÁLOGO</span><b>Mais produtos em disputa</b></div>
+<div class="section-head" style="display:none"><span>PRÓXIMOS</span><b>Produtos seguintes</b></div>
 <div class="gr">
 <div class="a"><div class="bn"></div><div class="p"><img src="https://www.apple.com/newsroom/images/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/article/Apple-iPhone-15-lineup-hero-geo-230912_inline.jpg.large.jpg" alt="Apple iPhone 15" loading="lazy"></div><p class="cat">CELULARES · APPLE</p><p class="n">Apple iPhone 15 128GB</p><div class="pr">R$ 31,90</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
 <div class="a"><div class="bn"></div><div class="p"><img src="https://fastshopbr.vtexassets.com/arquivos/ids/1894354/17482747245979.jpg?v=638838766345130000" alt="Airfryer Philips Walita Série 3000 XL" loading="lazy"></div><p class="cat">ELETRODOMÉSTICOS · PHILIPS WALITA</p><p class="n">Airfryer Philips Walita 5,6L</p><div class="pr">R$ 14,75</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
@@ -246,7 +246,7 @@ h1 em{color:#ff7958}
 (function(){
   function id(x){return document.getElementById(x);}
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
-  var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900,320000,280000,220000,12000,35000,429900],balance=25,mine=0,admin=false,cards=[];
+  var seconds=15,names=["Robô Alfa","Robô Beta","Robô Gama","Robô Delta","Robô Ômega"],costs=[429900],balance=0,mine=0,admin=false,cards=[],activeBots={};
   var reserveProducts=[
     {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://assets.nintendo.com/image/upload/f_auto/q_auto/dpr_1.5/c_scale,w_1200/ncom/en_US/switch/site-design/oled-model/gallery/white/1",price:1890},
     {name:"Apple iPad 10ª geração 64GB",cat:"TABLETS · APPLE",img:"https://www.apple.com/v/ipad-10.9/d/images/overview/hero/hero__ecv973e6x9me_large.jpg",price:2290},
@@ -262,15 +262,16 @@ h1 em{color:#ff7958}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
     c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;
+    if(id("peopleCount"))id("peopleCount").textContent=Object.keys(activeBots).length+(mine>0?1:0);
   }
   function addHistory(c,name){
-    if(!c.feed)return;c.feed.innerHTML="<b>@"+name+"</b> deu um lance em "+money(c.value)+"<br>"+c.feed.innerHTML;
-    if(c.feed.innerHTML.length>260){var cut=c.feed.innerHTML.lastIndexOf("<b>@");if(cut>0)c.feed.innerHTML=c.feed.innerHTML.slice(0,cut);}
+    if(!c.feed)return;c.feed.innerHTML="<b>"+(name==="você"?"Você":"🤖 "+name+" (lance automático)")+"</b> deu um lance em "+money(c.value)+"<br>"+c.feed.innerHTML;
+    if(c.feed.innerHTML.length>260){var cut=c.feed.innerHTML.lastIndexOf("<b>");if(cut>0)c.feed.innerHTML=c.feed.innerHTML.slice(0,cut);}
   }
   function bid(c,name,personal){
     if(!c.active)return;
-    if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;mine++;id("sal").textContent=balance;if(id("me"))id("me").textContent="seus: "+mine;}
-    c.value++;c.bids++;c.time=seconds;c.last=name;
+    if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;mine++;id("sal").textContent=money(balance);if(id("me"))id("me").textContent="seus: "+mine;}
+    c.value++;c.bids++;c.time=seconds;c.last=name;if(!personal)activeBots[name]=true;
     if(c.finalBid>0&&c.value>=c.finalBid){c.value=c.finalBid;addHistory(c,name);render(c);finish(c,true);return;}
     addHistory(c,name);render(c);
   }
@@ -278,7 +279,7 @@ h1 em{color:#ff7958}
     if(!reserveProducts.length)return;
     var productIndex=reserveIndex%reserveProducts.length,p=reserveProducts[productIndex];reserveIndex++;
     c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;
-    c.value=p.price;c.bids=0;c.time=seconds;c.last=null;c.finalBid=0;c.active=true;
+    c.value=p.price;c.bids=0;c.time=seconds;c.last=null;c.finalBid=0;c.active=true;activeBots={};mine=0;if(id("me"))id("me").textContent="seus: 0";if(id("peopleCount"))id("peopleCount").textContent="0";
     c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.banner.textContent="";
     if(c.count)c.count.textContent="0";
     if(c.feed)c.feed.innerHTML="";
@@ -286,10 +287,10 @@ h1 em{color:#ff7958}
     render(c);
   }
   function finish(c,finalReached){
-    c.active=false;c.button.disabled=true;c.button.textContent=finalReached?"Produto vendido!":(c.last==="você"?"Arrematado por você":"Arrematado por @"+(c.last||"—"));
+    c.active=false;c.button.disabled=true;
+    c.button.textContent=c.bids>0?(c.last==="você"?"Arrematado por você":(c.last||"Lance automático")):"Tempo encerrado — sem lances";
     c.banner.className="bn on";c.banner.textContent=c.button.textContent;
-    if(finalReached){setTimeout(function(){replaceSoldProduct(c);},1800);return;}
-    setTimeout(function(){c.active=true;c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.value=100+Math.floor(Math.random()*8000);c.bids=50+Math.floor(Math.random()*900);c.time=seconds;c.last=null;render(c);},4000);
+    setTimeout(function(){replaceSoldProduct(c);},4000);
   }
   function dashboard(){
     var revenue=0,cost=0;cards.forEach(function(c,i){revenue+=c.bids*100;cost+=costs[i]||0;});
@@ -358,18 +359,18 @@ h1 em{color:#ff7958}
   }
 
   function init(){
-    var elements=document.querySelectorAll(".a");
+    var elements=document.querySelectorAll(".a.big");
     for(var i=0;i<elements.length;i++){
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
       if(!price||!timer||!button)continue;
       var count=e.querySelector(".st b");
-      cards.push({element:e,image:e.querySelector(".p img"),name:e.querySelector(".n"),category:e.querySelector(".cat"),index:cards.length,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null,finalBid:(function(){try{return parseInt(localStorage.getItem("centavo_final_"+cards.length),10)||0;}catch(e){return 0;}})()});
+      cards.push({element:e,image:e.querySelector(".p img"),name:e.querySelector(".n"),category:e.querySelector(".cat"),index:cards.length,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:0,time:seconds,active:true,last:null,finalBid:(function(){try{return parseInt(localStorage.getItem("centavo_final_"+cards.length),10)||0;}catch(e){return 0;}})()});
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
     cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
-    cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
+    cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){var u={};try{u=JSON.parse(sessionStorage.getItem("centavos_session")||"{}");}catch(e){}bid(c,u.name||"você",true);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active)return;c.time--;if(c.time<=0)finish(c);else render(c);});},1000);
-    setInterval(function(){var active=cards.filter(function(c){return c.active;});if(!active.length)return;var first=cards[0],target=Math.random()<0.6&&first.active?first:active[Math.floor(Math.random()*active.length)];bid(target,names[Math.floor(Math.random()*names.length)],false);},3000);
+    setInterval(function(){var c=cards[0];if(c&&c.active)bid(c,names[Math.floor(Math.random()*names.length)],false);},3000);
     var taps=0,tapReset;
     document.querySelector(".l").addEventListener("click",function(){taps++;clearTimeout(tapReset);if(taps===5){taps=0;id("pn").className="pn on";id("pin").focus();}else{tapReset=setTimeout(function(){taps=0;},2500);}});
     id("og").addEventListener("click",function(){id("pn").className="pn on";id("pin").focus();});
