@@ -198,8 +198,7 @@ body:not(.authenticated) .w{display:none!important}
   <h2>Comprar saldo</h2>
   <p>Escolha quanto deseja adicionar à sua carteira.</p>
   <label for="pixAmount">Valor do saldo (R$)</label>
-  <div class="amount-line"><input id="pixAmount" type="number" min="15" max="500" step="1" value="15"><span>R$ 15 a R$ 500</span></div>
-  <input id="pixRange" type="range" min="15" max="500" step="1" value="15">
+  <div class="amount-line"><input id="pixAmount" type="number" min="15" step="1" value="15"><span>Mínimo: R$ 15</span></div>
   <button class="b" id="makePix">Gerar PIX copia e cola</button>
   <div id="pixResult" class="pix-result" style="display:none">
     <label for="pixCode">Código PIX copia e cola</label>
@@ -386,14 +385,12 @@ body:not(.authenticated) .w{display:none!important}
     return toCheck+crc16(toCheck);
   }
   function setupPix(){
-    var amount=id("pixAmount"),range=id("pixRange"),result=id("pixResult"),code=id("pixCode");
-    if(!amount||!range)return;
-    function sync(v){var n=Math.max(15,Math.min(500,Math.round(Number(v)||15)));amount.value=n;range.value=n;}
-    amount.addEventListener("input",function(){if(amount.value!=="")range.value=Math.max(15,Math.min(500,Number(amount.value)));});
-    range.addEventListener("input",function(){sync(range.value);});
+    var amount=id("pixAmount"),result=id("pixResult"),code=id("pixCode");
+    if(!amount)return;
+    amount.addEventListener("change",function(){if(amount.value!==""&&Number(amount.value)<15)amount.value="15";});
     id("makePix").addEventListener("click",function(){
       var n=Number(amount.value);
-      if(!isFinite(n)||n<15||n>500||Math.round(n)!==n){showNotice("Escolha um valor inteiro entre R$ 15 e R$ 500.");return;}
+      if(!isFinite(n)||n<15||Math.round(n)!==n){showNotice("O valor mínimo para adicionar saldo é R$ 15.");return;}
       code.value=makePixPayload(n);result.style.display="block";
     });
     id("copyPix").addEventListener("click",function(){
