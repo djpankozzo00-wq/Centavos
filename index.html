@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Centavo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0d12;color:#e8ecf3;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:680px;margin:0 auto;padding:0 14px 30px;position:relative}
+.h{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1d2230}
+.l{font-weight:700;color:#fff}
+.l b{color:#ff4d2e}
+.c{font-size:11px;margin-left:auto;background:#1a1f2b;border:1px solid #2a3141;border-radius:99px;padding:4px 9px}
+.c b{color:#ffb020}
+h1{font-size:21px;line-height:1.2;margin:14px 0 4px;color:#fff}
+h1 em{color:#ff4d2e;font-style:normal}
+.s{font-size:12px;color:#8b95a7;margin:0 0 14px}
+.a{background:#12161f;border:1px solid #232a39;border-radius:12px;padding:11px;margin-bottom:10px}
+.a.big{display:grid;grid-template-columns:150px 1fr;gap:12px}
+.p{background:#fff;border-radius:9px;height:110px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.a.big .p{height:150px}
+.p img{width:100%;height:100%;object-fit:contain}
+.n{font-size:13px;color:#fff;margin:0 0 6px}
+.pr{font-size:26px;font-weight:700;color:#ffb020;font-variant-numeric:tabular-nums}
+.a:not(.big) .pr{font-size:18px}
+.tm{display:inline-block;font-size:12px;font-weight:600;background:#1a1f2b;border:1px solid #2a3141;border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.tm.u{background:#3a1310;border-color:#7a2418;color:#ff8a70}
+.b{width:100%;background:#ff4d2e;color:#fff;border:0;border-radius:8px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit}
+.b:disabled{background:#2a3141;color:#7a8497}
+.st{font-size:10.5px;color:#6f7889;margin-top:7px;display:flex;gap:10px}
+.st b{color:#b9c2d0}
+.fd{font-size:10.5px;color:#8b95a7;border-top:1px solid #1d2230;margin-top:8px;padding-top:6px;line-height:1.7}
+.fd b{color:#ffb020}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bn{display:none;background:#1b2a1e;border:1px solid #2c4a33;color:#8ce0a2;border-radius:8px;padding:7px 10px;font-size:11.5px;margin-bottom:8px}
+.bn.on{display:block}
+.ft{font-size:10px;color:#5f6878;border-top:1px solid #1d2230;margin-top:16px;padding-top:10px}
+.og{position:absolute;top:4px;right:0;background:transparent;border:0;color:#2a3141;font-size:13px}
+.pn{display:none;position:fixed;inset:0;background:#05070a;z-index:9;padding:16px;overflow:auto}
+.pn.on{display:block}
+.pn h2{font-size:15px;color:#fff;margin:0 0 10px}
+.tot{display:flex;gap:8px;margin-bottom:12px}
+.tot div{flex:1;background:#12161f;border:1px solid #232a39;border-radius:8px;padding:8px}
+.tot span{display:block;font-size:9.5px;color:#6f7889}
+.tot b{font-size:15px;color:#ffb020;font-variant-numeric:tabular-nums}
+.tot b.g{color:#22c55e}.tot b.r{color:#ef4444}
+.rw{background:#12161f;border:1px solid #232a39;border-radius:8px;padding:9px;margin-bottom:7px}
+.rw .t{display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;gap:8px}
+.rw .t b{color:#ffb020;font-variant-numeric:tabular-nums}
+.bar{height:5px;background:#0b0d12;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:#22c55e}
+.bar i.w{background:#ffb020}.bar i.b{background:#ef4444}
+.mt{display:flex;justify-content:space-between;font-size:9.5px;color:#6f7889;margin-top:5px}
+#pin{width:130px;background:#12161f;border:1px solid #2a3141;border-radius:8px;padding:9px;color:#fff;text-align:center;letter-spacing:5px;font-size:15px}
+#pinb{background:#ff4d2e;border:0;color:#fff;padding:9px 14px;border-radius:8px;font-weight:600;margin-left:6px}
+#er{color:#ef4444;font-size:11px;margin-top:8px;height:14px}
+.x{float:right;background:#1a1f2b;border:1px solid #2a3141;color:#cfd6e2;border-radius:6px;width:26px;height:26px}
+@media(max-width:520px){.a.big{grid-template-columns:1fr}.gr{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+<button class="og" id="og">⚙</button>
+<div class="h"><span class="l">CENTAVO<b>.</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
+<h1>Um videogame de R$ 4.299 saindo por <em>R$ 84,37</em></h1>
+<p class="s">Cada lance custa R$ 1 e soma 1 centavo. O relógio volta a cada lance.</p>
+
+<div class="a big">
+<div class="bn"></div>
+<div class="p"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Xbox%20Series%20X%202.jpg?width=500" alt="Xbox Series X"></div>
+<div>
+<p class="n">Xbox Series X 1TB + 2 controles</p>
+<div class="pr">R$ 84,37</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Dar lance por R$ 1,00</button>
+<div class="st"><span><b>1.482</b> lances</span><span><b>27</b> pessoas</span><span id="me">seus: 0</span></div>
+<div class="fd"></div>
+</div>
+</div>
+
+<div class="gr">
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Back%20of%20iPhone%2015.jpg?width=400" alt="iPhone 15"></div>
+<p class="n">iPhone 15 128GB</p>
+<div class="pr">R$ 31,90</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+<div class="a">
+<div class="bn"></div>
+<div class="p"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/AirFryer2021.jpg?width=400" alt="Air fryer"></div>
+<p class="n">Air fryer 5L</p>
+<div class="pr">R$ 14,75</div>
+<div><span class="tm">00:15</span></div>
+<button class="b">Lance R$ 1,00</button>
+</div>
+</div>
+<div class="ft">Centavo · demonstração</div>
+
+<div class="pn" id="pn">
+<button class="x" id="px">×</button>
+<div id="gate"><h2>Painel</h2><input id="pin" type="password" maxlength="4" placeholder="••••"><button id="pinb">Entrar</button><div id="er"></div></div>
+<div id="dash" style="display:none">
+<h2>Arrecadação ao vivo</h2>
+<div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
+<div id="rows"></div>
+</div>
+</div>
+</div>
+
+<script>
+var D=15,N=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],C=[429900,319000,39900],sal=25,meu=0,adm=0;
+var F=c=>"R$ "+(c/100).toFixed(2).replace(".",",");
+var cs=[].map.call(document.querySelectorAll(".a"),function(e,i){return{e:e,i:i,pr:+e.querySelector(".pr").textContent.replace(/\D/g,""),l:+e.querySelector(".st b").textContent.replace(/\D/g,""),t:D,ok:1,ld:null,pe:e.querySelector(".pr"),te:e.querySelector(".tm"),le:e.querySelector(".st b"),fe:e.querySelector(".fd"),be:e.querySelector(".b"),ba:e.querySelector(".bn")}});
+var H=cs[0];
+function r(c){c.pe.textContent=F(c.pr);c.te.textContent="00:"+("0"+Math.max(c.t,0)).slice(-2);c.te.className="tm"+(c.t<6?" u":"");if(c.le)c.le.textContent=c.l;if(adm)d()}
+function f(c,n,m){if(!c.fe)return;c.fe.innerHTML='<b>@'+n+'</b> deu um lance em '+F(c.pr)+'<br>'+c.fe.innerHTML;if(c.fe.innerHTML.length>260)c.fe.innerHTML=c.fe.innerHTML.slice(0,c.fe.innerHTML.lastIndexOf("<b>@"))}
+function bid(c,n,m){if(!c.ok)return;c.pr++;c.l++;c.t=D;c.ld=n;if(m){meu++;sal--;document.getElementById("sal").textContent=sal;document.getElementById("me").textContent="seus: "+meu}f(c,n,m);r(c)}
+function fim(c){c.ok=0;c.be.disabled=1;c.ba.textContent=c.ld=="você"?"Arrematado por você":"Arrematado por @"+c.ld;c.ba.className="bn on";setTimeout(function(){c.ok=1;c.be.disabled=0;c.ba.className="bn";c.pr=100+Math.floor(Math.random()*8000);c.l=50+Math.floor(Math.random()*900);c.t=D;c.ld=null;r(c)},4000)}
+setInterval(function(){cs.forEach(function(c){if(!c.ok)return;c.t--;c.t<=0?fim(c):r(c)})},1000);
+setInterval(function(){var a=cs.filter(function(c){return c.ok});if(!a.length)return;var c=Math.random()<.6?H:a[Math.floor(Math.random()*a.length)];bid(c,N[Math.floor(Math.random()*N.length)],0)},1100);
+cs.forEach(function(c){c.be.onclick=function(){if(!c.ok)return;if(sal<1)return alert("Saldo zerado");bid(c,"você",1)}});
+function d(){var rv=0,ct=0;cs.forEach(function(c,i){rv+=c.l*100;ct+=C[i]});document.getElementById("tr").textContent=F(rv);document.getElementById("tc").textContent=F(ct);var m=rv-ct,e=document.getElementById("tm");e.textContent=(m<0?"-":"+")+F(Math.abs(m));e.className=m<0?"r":"g";document.getElementById("rows").innerHTML=cs.map(function(c,i){var p=Math.min(100,c.l*100/C[i]*100);return'<div class="rw"><div class="t"><span>'+c.e.querySelector(".n").textContent+'</span><b>'+F(c.l*100)+'</b></div><div class="bar"><i class="'+(p<60?"b":p<100?"w":"")+'" style="width:'+p+'%"></i></div><div class="mt"><span>'+c.l+' lances</span><span>'+p.toFixed(0)+'% do custo</span></div></div>'}).join("")}
+document.getElementById("og").onclick=function(){document.getElementById("pn").className="pn on";document.getElementById("pin").focus()};
+document.getElementById("px").onclick=function(){document.getElementById("pn").className="pn"};
+document.getElementById("pinb").onclick=function(){if(document.getElementById("pin").value=="031"){document.getElementById("gate").style.display="none";document.getElementById("dash").style.display="block";adm=1;d()}else document.getElementById("er").textContent="Senha incorreta"};
+cs.forEach(r);
+</script>
+</body>
+</html>
