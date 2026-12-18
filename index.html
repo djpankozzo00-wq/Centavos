@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Centavo</title>
+<title>Leilão de Centavos</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b0d12;color:#e8ecf3;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -63,6 +63,9 @@ h1 em{color:#ff4d2e;font-style:normal}
 body{background:radial-gradient(ellipse at 50% -15%,#202b43 0%,#101522 42%,#080b12 78%);color:#edf2fb}
 .w{max-width:760px;padding:0 18px 42px}
 .h{padding:18px 2px 15px;border-bottom:1px solid rgba(148,163,184,.16)}
+.brand-icon{width:38px;height:38px;flex:0 0 38px;filter:drop-shadow(0 3px 8px rgba(245,185,66,.2))}
+.l{font-size:clamp(12px,3.4vw,17px);letter-spacing:1px;white-space:nowrap}
+.l b{color:#ffc45c}
 .l{font-size:18px;letter-spacing:2px;font-weight:850}
 .l b{color:#ff6b45}
 .c{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:7px 12px;color:#aebbd0;font-size:11px}
@@ -155,7 +158,7 @@ h1 em{color:#ff7958}
 <body>
 <div class="w">
 <button class="og" id="og" type="button">⚙</button>
-<div class="h"><span class="l">CENTAVO<b>.</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
+<div class="h"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Martelo de leilão e moedas"><circle cx="13" cy="35" r="8" fill="#f5b942" stroke="#ffe09a" stroke-width="2"/><path d="M9 35h8M13 31v8" stroke="#9a5b13" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="34" cy="37" rx="9" ry="4" fill="#d99124" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0-2.2 4-4 9-4s9 1.8 9 4v5c0 2.2-4 4-9 4s-9-1.8-9-4z" fill="#f5b942" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0 2.2 4 4 9 4s9-1.8 9-4" fill="none" stroke="#9a5b13" stroke-width="1.5"/><g transform="rotate(-42 23 16)"><rect x="20" y="12" width="5" height="22" rx="2" fill="#d7e0ef"/><rect x="13" y="7" width="19" height="8" rx="2" fill="#ff7958" stroke="#ffd0bf" stroke-width="1.5"/></g></svg><span class="l">LEILÃO DE <b>CENTAVOS</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
 
 <h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
 
@@ -200,7 +203,7 @@ h1 em{color:#ff7958}
 <div class="a"><div class="bn"></div><div class="p"><img src="https://openbox.ca/cdn/shop/files/4_977b131c-2286-49a2-b048-2a9c488a3d94_1200x.jpg?v=1723506447" alt="Relógio Samsung Galaxy Watch7" loading="lazy"></div><p class="cat">WEARABLES · SAMSUNG</p><p class="n">Samsung Galaxy Watch7</p><div class="pr">R$ 12,35</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
 <div class="a"><div class="bn"></div><div class="p"><img src="https://images.samsung.com/is/image/samsung/p6pim/br/sm-s721blgjzto/gallery/br-galaxy-s24-fe-s721-524823-sm-s721blgjzto-544852303?$1164_776_PNG$=" alt="Samsung Galaxy S24 FE" loading="lazy"></div><p class="cat">CELULARES · SAMSUNG</p><p class="n">Samsung Galaxy S24 FE 128GB</p><div class="pr">R$ 27,80</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
 </div>
-<div class="ft">Centavo · demonstração</div>
+<div class="ft">Leilão de Centavos · demonstração</div>
 
 <div class="pn" id="pn">
 <button class="x" id="px">×</button>
@@ -314,7 +317,7 @@ h1 em{color:#ff7958}
     cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
     cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active)return;c.time--;if(c.time<=0)finish(c);else render(c);});},1000);
-    setInterval(function(){var active=cards.filter(function(c){return c.active;});if(!active.length)return;var first=cards[0],target=Math.random()<0.6&&first.active?first:active[Math.floor(Math.random()*active.length)];bid(target,names[Math.floor(Math.random()*names.length)],false);},1100);
+    setInterval(function(){var active=cards.filter(function(c){return c.active;});if(!active.length)return;var first=cards[0],target=Math.random()<0.6&&first.active?first:active[Math.floor(Math.random()*active.length)];bid(target,names[Math.floor(Math.random()*names.length)],false);},3000);
     var taps=0,tapReset;
     document.querySelector(".l").addEventListener("click",function(){taps++;clearTimeout(tapReset);if(taps===5){taps=0;id("pn").className="pn on";id("pin").focus();}else{tapReset=setTimeout(function(){taps=0;},2500);}});
     id("og").addEventListener("click",function(){id("pn").className="pn on";id("pin").focus();});
