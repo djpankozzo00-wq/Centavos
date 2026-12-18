@@ -134,7 +134,23 @@ h1 em{color:#ff7958}
 .a.big .cat{margin-top:0}
 @media(max-width:620px){.gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gr .p{height:125px}.gr .a{padding:10px}}
 @media(max-width:360px){.gr{grid-template-columns:1fr}.gr .p{height:160px}}
-</style>
+
+.balance-buy{margin:20px 0;padding:16px;background:linear-gradient(145deg,#1b2639,#111827);border:1px solid rgba(148,163,184,.22);border-radius:16px}
+.buy-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.buy-head span{font-size:10px;letter-spacing:1.4px;color:#ff9a7f;font-weight:800}
+.buy-head b{font-size:10px;background:rgba(34,197,94,.12);color:#8ee8aa;padding:5px 8px;border-radius:6px}
+.balance-buy h2{font-size:18px;margin:0 0 5px;color:#fff}
+.balance-buy p{font-size:12px;color:#a0acc0;margin:0 0 14px}
+.balance-buy label{display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px}
+.amount-line{display:flex;align-items:center;gap:10px}
+.amount-line input{width:130px;background:#0b1220;border:1px solid #344258;border-radius:8px;padding:10px;color:#fff;font-size:18px;font-weight:700}
+.amount-line span{font-size:10px;color:#91a0b6}
+#pixRange{width:100%;margin:13px 0 15px;accent-color:#ff704d}
+.balance-buy .b{margin-top:4px}
+.pix-result{margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,.16)}
+#pixCode{width:100%;resize:vertical;background:#0b1220;border:1px solid #344258;border-radius:8px;padding:10px;color:#dce5f4;font-size:11px;overflow-wrap:anywhere}
+.pix-result small{display:block;color:#a0acc0;font-size:10px;line-height:1.5;margin-top:9px}
+\n</style>
 </head>
 <body>
 <div class="w">
@@ -143,7 +159,23 @@ h1 em{color:#ff7958}
 
 <h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
 <p class="s">Conheça modelos reais de marcas conhecidas. Esta página é uma demonstração: valores e lances são fictícios.</p>
-<div class="section-head"><span>DESTAQUE</span><b>Leilão principal</b></div>
+
+<div class="balance-buy">
+  <div class="buy-head"><span>ADICIONAR SALDO</span><b>PIX</b></div>
+  <h2>Comprar saldo</h2>
+  <p>Escolha quanto deseja adicionar à sua carteira.</p>
+  <label for="pixAmount">Valor do saldo (R$)</label>
+  <div class="amount-line"><input id="pixAmount" type="number" min="15" max="500" step="1" value="15"><span>R$ 15 a R$ 500</span></div>
+  <input id="pixRange" type="range" min="15" max="500" step="1" value="15">
+  <button class="b" id="makePix">Gerar PIX copia e cola</button>
+  <div id="pixResult" class="pix-result" style="display:none">
+    <label for="pixCode">Código PIX copia e cola</label>
+    <textarea id="pixCode" readonly rows="4"></textarea>
+    <button class="b" id="copyPix">Copiar código PIX</button>
+    <small>Confira o nome do recebedor e o valor no aplicativo do seu banco antes de pagar.</small>
+  </div>
+</div>
+\n<div class="section-head"><span>DESTAQUE</span><b>Leilão principal</b></div>
 <div class="a big">
 <div class="bn"></div>
 <div class="p"><img src="https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200" alt="Console Xbox Series X com controle" loading="lazy"></div>
@@ -237,7 +269,39 @@ h1 em{color:#ff7958}
     id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div><div style="margin-top:9px"><label style="font-size:10px;color:#aab8cc">Lance final (R$)</label><div style="display:flex;gap:6px;margin-top:5px"><input id="final'+i+'" type="number" min="0.01" step="0.01" value="'+(c.finalBid>0?(c.finalBid/100).toFixed(2):"") +'" placeholder="Ex.: 150,00" style="flex:1;min-width:0;background:#0b1220;border:1px solid #344258;border-radius:7px;padding:8px;color:white"><button onclick="window.saveFinalBid('+i+')" style="background:#ff5b3b;color:white;border:0;border-radius:7px;padding:0 12px">Salvar</button></div></div></div>';}).join("");
   }
   window.saveFinalBid=function(index){var input=id("final"+index),amount=Math.round(parseFloat(input.value)*100),c=cards[index];if(!isFinite(amount)||amount<=0){alert("Informe um lance final válido.");return;}if(amount<c.value){alert("O lance final precisa ser igual ou maior que o lance atual.");return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();};
-  function init(){
+
+  function crc16(payload){
+    var crc=0xFFFF;
+    for(var i=0;i<payload.length;i++){
+      crc^=payload.charCodeAt(i)<<8;
+      for(var b=0;b<8;b++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+      crc&=0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4,"0");
+  }
+  function makePixPayload(amount){
+    var base="00020101021226580014BR.GOV.BCB.PIX0136a18a6815-1ab0-4e94-b20f-55d5fbb3ac9e520400005303986540"+String(amount.toFixed(2)).length+String(amount.toFixed(2))+"5802BR5918FABRICIO MANTOVANI6008MACAUBAS62070503***";
+    var toCheck=base+"6304";
+    return toCheck+crc16(toCheck);
+  }
+  function setupPix(){
+    var amount=id("pixAmount"),range=id("pixRange"),result=id("pixResult"),code=id("pixCode");
+    if(!amount||!range)return;
+    function sync(v){var n=Math.max(15,Math.min(500,Math.round(Number(v)||15)));amount.value=n;range.value=n;}
+    amount.addEventListener("input",function(){if(amount.value!=="")range.value=Math.max(15,Math.min(500,Number(amount.value)));});
+    range.addEventListener("input",function(){sync(range.value);});
+    id("makePix").addEventListener("click",function(){
+      var n=Number(amount.value);
+      if(!isFinite(n)||n<15||n>500||Math.round(n)!==n){alert("Escolha um valor inteiro entre R$ 15 e R$ 500.");return;}
+      code.value=makePixPayload(n);result.style.display="block";
+    });
+    id("copyPix").addEventListener("click",function(){
+      code.select();code.setSelectionRange(0,code.value.length);
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code.value).then(function(){alert("Código PIX copiado.");}).catch(function(){document.execCommand("copy");alert("Se não copiar automaticamente, mantenha o código pressionado e escolha Copiar.");});}
+      else{document.execCommand("copy");alert("Código PIX copiado. Se necessário, mantenha o código pressionado e escolha Copiar.");}
+    });
+  }
+\n  function init(){
     var elements=document.querySelectorAll(".a");
     for(var i=0;i<elements.length;i++){
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
@@ -254,7 +318,7 @@ h1 em{color:#ff7958}
     id("px").addEventListener("click",function(){id("pn").className="pn";});
     id("pinb").addEventListener("click",function(){if(id("pin").value==="031"){id("gate").style.display="none";id("dash").style.display="block";admin=true;dashboard();}else id("er").textContent="Senha incorreta";});
   }
-  try{init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
+  try{setupPix();init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
 })();
 </script>
 </body>
