@@ -533,7 +533,8 @@ body:not(.authenticated) .w{display:none!important}
     id("sessionExit").addEventListener("click",async function(){await sb.auth.signOut();document.body.classList.remove("authenticated");currentUser=null;currentProfile=null;currentUsername="";balance=0;admin=false;if(realtimeChannel){await sb.removeChannel(realtimeChannel);realtimeChannel=null;}if(autoBidTimer){clearTimeout(autoBidTimer);autoBidTimer=null;}strip.style.display="none";overlay.style.display="flex";form.reset();setMode("signup");id("dash").style.display="none";id("gate").style.display="block";});
   }
   function init(){
-    id("generateRandomProduct").addEventListener("click",generateRandomProduct);\n    id("approveInternetProduct").addEventListener("click",approveInternetProduct);\n    id("rejectInternetProduct").addEventListener("click",rejectInternetProduct);
+    id("generateRandomProduct").addEventListener("click",generateRandomProduct);
+    id("approveInternetProduct").addEventListener("click",approveInternetProduct);\n    id("rejectInternetProduct").addEventListener("click",rejectInternetProduct);
     var elements=document.querySelectorAll(".a.big");
     for(var i=0;i<elements.length;i++){
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
