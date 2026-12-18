@@ -301,7 +301,8 @@ h1 em{color:#ff7958}
       else{document.execCommand("copy");alert("Código PIX copiado. Se necessário, mantenha o código pressionado e escolha Copiar.");}
     });
   }
-\n  function init(){
+
+  function init(){
     var elements=document.querySelectorAll(".a");
     for(var i=0;i<elements.length;i++){
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
