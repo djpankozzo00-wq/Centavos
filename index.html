@@ -153,13 +153,39 @@ h1 em{color:#ff7958}
 .pix-result{margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,.16)}
 #pixCode{width:100%;resize:vertical;background:#0b1220;border:1px solid #344258;border-radius:8px;padding:10px;color:#dce5f4;font-size:11px;overflow-wrap:anywhere}
 .pix-result small{display:block;color:#a0acc0;font-size:10px;line-height:1.5;margin-top:9px}
-\n</style>
+\n
+#temporaryEntry{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#202b43,#080b12 75%)}
+#temporaryEntry .entry-card{width:min(100%,390px);padding:25px;background:#141c2b;border:1px solid rgba(148,163,184,.24);border-radius:18px;box-shadow:0 24px 70px #0009}
+#temporaryEntry h2{margin:0 0 7px;font-size:23px;color:#fff}
+#temporaryEntry p{font-size:12px;line-height:1.6;color:#a0acc0;margin:0 0 18px}
+#temporaryEntry label{display:block;font-size:11px;color:#cbd5e1;margin:12px 0 6px}
+#temporaryEntry input{width:100%;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:9px;color:#fff;font-size:15px}
+#temporaryEntry .entry-note{font-size:10px;color:#91a0b6;margin-top:12px;line-height:1.5}
+#entryError{min-height:17px;color:#ff8b7c;font-size:11px;margin-top:9px}
+#sessionStrip{display:none;align-items:center;gap:8px;margin:12px 0;padding:9px 11px;background:#141c2b;border:1px solid rgba(148,163,184,.18);border-radius:10px;font-size:11px;color:#cbd5e1}
+#sessionStrip button{margin-left:auto;background:#293449;border:1px solid #43516a;color:#fff;border-radius:7px;padding:7px 10px;font-size:10px}
+
+</style>
 </head>
 <body>
+
+<div id="temporaryEntry"><div class="entry-card">
+<div style="font-size:10px;letter-spacing:2px;color:#ff9a7f;font-weight:800;margin-bottom:12px">LEILÃO DE CENTAVOS</div>
+<h2>Crie sua conta</h2><p>Preencha os dados abaixo para entrar no leilão.</p>
+<form id="temporaryForm">
+<label for="entryName">Seu nome</label><input id="entryName" maxlength="40" autocomplete="name" required placeholder="Seu nome">
+<label for="entryUser">Nome de usuário</label><input id="entryUser" maxlength="20" autocomplete="username" required placeholder="Escolha um usuário">
+<label for="entryPassword">Senha de 4 dígitos</label><input id="entryPassword" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required placeholder="••••">
+<button class="b" type="submit" style="width:100%;margin-top:18px">Criar conta e entrar</button><div id="entryError"></div>
+</form>
+<div class="entry-note">Conta temporária: os dados do cadastro não são enviados a um servidor. Ao fechar esta aba ou tocar em “Sair”, a sessão é apagada. Esta versão não mantém contas permanentes.</div>
+</div></div>
+
 <div class="w">
 <button class="og" id="og" type="button">⚙</button>
 <div class="h"><svg class="brand-icon" viewBox="0 0 48 48" role="img" aria-label="Martelo de leilão e moedas"><circle cx="13" cy="35" r="8" fill="#f5b942" stroke="#ffe09a" stroke-width="2"/><path d="M9 35h8M13 31v8" stroke="#9a5b13" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="34" cy="37" rx="9" ry="4" fill="#d99124" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0-2.2 4-4 9-4s9 1.8 9 4v5c0 2.2-4 4-9 4s-9-1.8-9-4z" fill="#f5b942" stroke="#ffe09a" stroke-width="1.5"/><path d="M25 32c0 2.2 4 4 9 4s9-1.8 9-4" fill="none" stroke="#9a5b13" stroke-width="1.5"/><g transform="rotate(-42 23 16)"><rect x="20" y="12" width="5" height="22" rx="2" fill="#d7e0ef"/><rect x="13" y="7" width="19" height="8" rx="2" fill="#ff7958" stroke="#ffd0bf" stroke-width="1.5"/></g></svg><span class="l">LEILÃO DE <b>CENTAVOS</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
 
+<div id="sessionStrip"><span>Conectado como <b id="sessionUser"></b></span><button type="button" id="sessionExit">Sair e apagar conta</button></div>
 <h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
 
 
@@ -305,6 +331,32 @@ h1 em{color:#ff7958}
     });
   }
 
+
+  function setupTemporaryEntry(){
+    var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
+    function show(user){id("sessionUser").textContent=user.name+" (@"+user.username+")";overlay.style.display="none";strip.style.display="flex";}
+    try{var active=sessionStorage.getItem("centavos_session");if(active)show(JSON.parse(active));}catch(e){}
+    form.addEventListener("submit",function(event){
+      event.preventDefault();
+      var name=id("entryName").value.trim();
+      var username=id("entryUser").value.trim().replace(/\s+/g,"");
+      var password=id("entryPassword").value;
+      if(name.length<2){id("entryError").textContent="Informe seu nome.";return;}
+      if(username.length<3){id("entryError").textContent="O usuário deve ter pelo menos 3 caracteres.";return;}
+      if(!/^\d{4}$/.test(password)){id("entryError").textContent="A senha deve ter exatamente 4 números.";return;}
+      var user={name:name,username:username};
+      try{sessionStorage.setItem("centavos_session",JSON.stringify(user));}
+      catch(e){id("entryError").textContent="Não foi possível iniciar a sessão neste navegador.";return;}
+      id("entryPassword").value="";
+      show(user);
+    });
+    id("sessionExit").addEventListener("click",function(){
+      try{sessionStorage.removeItem("centavos_session");}catch(e){}
+      strip.style.display="none";overlay.style.display="flex";form.reset();
+      id("entryError").textContent="Sessão encerrada. A conta temporária foi apagada.";
+    });
+  }
+
   function init(){
     var elements=document.querySelectorAll(".a");
     for(var i=0;i<elements.length;i++){
@@ -324,7 +376,7 @@ h1 em{color:#ff7958}
     id("px").addEventListener("click",function(){id("pn").className="pn";});
     id("pinb").addEventListener("click",function(){if(id("pin").value==="031"){id("gate").style.display="none";id("dash").style.display="block";admin=true;dashboard();}else id("er").textContent="Senha incorreta";});
   }
-  try{setupPix();init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
+  try{setupTemporaryEntry();setupPix();init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
 })();
 </script>
 </body>
