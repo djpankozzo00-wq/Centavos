@@ -342,7 +342,7 @@ body:not(.authenticated) .w{display:none!important}
 
   var SUPABASE_URL="https://twoisxcaypzoqtbhukyz.supabase.co";
   var SUPABASE_KEY="sb_publishable_rbrpIm-heJqexLgDXNrpvQ_lFakQpkz";
-  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   var currentUser=null,currentProfile=null,authMode="signup",realtimeChannel=null;
   async function loadWallet(){if(!currentUser)return;const r=await sb.from("wallets").select("balance_cents").eq("user_id",currentUser.id).single();if(r.error)throw r.error;balance=Number(r.data.balance_cents)||0;updateBalanceDisplay();}
   async function loadProfile(){if(!currentUser)return;const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw r.error;document.body.classList.add("authenticated");currentProfile=r.data;currentUsername=r.data.username;admin=r.data.role==="admin";id("sessionUser").textContent=r.data.display_name+" (@"+r.data.username+")";id("sessionStrip").style.display="flex";id("temporaryEntry").style.display="none";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";dashboard();}await loadWallet();}
