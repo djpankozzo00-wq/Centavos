@@ -113,7 +113,7 @@ h1 em{color:#ff4d2e;font-style:normal}
 <script>
 var D=15,N=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],C=[429900,319000,39900],sal=25,meu=0,adm=0;
 var F=c=>"R$ "+(c/100).toFixed(2).replace(".",",");
-var cs=[].map.call(document.querySelectorAll(".a"),function(e,i){return{e:e,i:i,pr:+e.querySelector(".pr").textContent.replace(/\D/g,""),l:+e.querySelector(".st b").textContent.replace(/\D/g,""),t:D,ok:1,ld:null,pe:e.querySelector(".pr"),te:e.querySelector(".tm"),le:e.querySelector(".st b"),fe:e.querySelector(".fd"),be:e.querySelector(".b"),ba:e.querySelector(".bn")}});
+var cs=[].map.call(document.querySelectorAll(".a"),function(e,i){return{e:e,i:i,pr:+e.querySelector(".pr").textContent.replace(/\D/g,""),l:e.querySelector(".st b")?+e.querySelector(".st b").textContent.replace(/\D/g,""):0,t:D,ok:1,ld:null,pe:e.querySelector(".pr"),te:e.querySelector(".tm"),le:e.querySelector(".st b"),fe:e.querySelector(".fd"),be:e.querySelector(".b"),ba:e.querySelector(".bn")}});
 var H=cs[0];
 function r(c){c.pe.textContent=F(c.pr);c.te.textContent="00:"+("0"+Math.max(c.t,0)).slice(-2);c.te.className="tm"+(c.t<6?" u":"");if(c.le)c.le.textContent=c.l;if(adm)d()}
 function f(c,n,m){if(!c.fe)return;c.fe.innerHTML='<b>@'+n+'</b> deu um lance em '+F(c.pr)+'<br>'+c.fe.innerHTML;if(c.fe.innerHTML.length>260)c.fe.innerHTML=c.fe.innerHTML.slice(0,c.fe.innerHTML.lastIndexOf("<b>@"))}
