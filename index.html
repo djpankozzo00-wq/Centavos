@@ -164,6 +164,7 @@ h1 em{color:#ff7958}
 #entryError{min-height:17px;color:#ff8b7c;font-size:11px;margin-top:9px}
 #sessionStrip{display:none;align-items:center;gap:8px;margin:12px 0;padding:9px 11px;background:#141c2b;border:1px solid rgba(148,163,184,.18);border-radius:10px;font-size:11px;color:#cbd5e1}
 #sessionStrip button{margin-left:auto;background:#293449;border:1px solid #43516a;color:#fff;border-radius:7px;padding:7px 10px;font-size:10px}
+.admin-credit{margin-top:18px;padding:14px;background:#0b1220;border:1px solid #344258;border-radius:12px}.admin-credit h3{font-size:14px;margin:0 0 8px;color:#fff}.admin-credit p{font-size:11px;color:#a0acc0;line-height:1.5}.admin-credit label{display:block;font-size:10px;color:#cbd5e1;margin:10px 0 5px}.admin-credit input{width:100%;padding:10px;background:#141c2b;border:1px solid #344258;border-radius:8px;color:#fff}.admin-credit button{margin-top:10px}.admin-credit small{display:block;color:#91a0b6;font-size:10px;line-height:1.5;margin-top:9px}
 
 </style>
 </head>
@@ -238,6 +239,7 @@ h1 em{color:#ff7958}
 <h2>Arrecadação ao vivo</h2>
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
+<div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Esta versão é uma demonstração local: os créditos ficam salvos somente neste navegador e não são sincronizados com outros dispositivos ou usuários.</small></div>
 </div>
 </div>
 </div>
@@ -246,7 +248,7 @@ h1 em{color:#ff7958}
 (function(){
   function id(x){return document.getElementById(x);}
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
-  var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,cards=[],activeBots={};
+  var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   var reserveProducts=[
     {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://assets.nintendo.com/image/upload/f_auto/q_auto/dpr_1.5/c_scale,w_1200/ncom/en_US/switch/site-design/oled-model/gallery/white/1",price:1890},
     {name:"Apple iPad 10ª geração 64GB",cat:"TABLETS · APPLE",img:"https://www.apple.com/v/ipad-10.9/d/images/overview/hero/hero__ecv973e6x9me_large.jpg",price:2290},
@@ -259,6 +261,10 @@ h1 em{color:#ff7958}
     {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://m.media-amazon.com/images/I/61Iz2yy2CKL._AC_SL1000_.jpg",price:799}
   ];
   var reserveIndex=0;try{reserveIndex=parseInt(localStorage.getItem("centavo_reserve_index"),10)||0;}catch(e){}
+  function creditKey(username){return "centavo_balance_"+String(username||"").toLowerCase();}
+  function loadBalance(username){try{var v=parseInt(localStorage.getItem(creditKey(username)),10);return isFinite(v)&&v>0?v:0;}catch(e){return 0;}}
+  function saveBalance(){try{if(currentUsername)localStorage.setItem(creditKey(currentUsername),String(balance));}catch(e){}}
+  function updateBalanceDisplay(){id("sal").textContent=money(balance);}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
     c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;
@@ -270,7 +276,7 @@ h1 em{color:#ff7958}
   }
   function bid(c,name,personal){
     if(!c.active)return;
-    if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;mine++;id("sal").textContent=money(balance);if(id("me"))id("me").textContent="seus: "+mine;}
+    if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;saveBalance();mine++;updateBalanceDisplay();if(id("me"))id("me").textContent="seus: "+mine;}
     c.value++;c.bids++;c.time=seconds;c.last=name;if(!personal)activeBots[name]=true;
     if(c.finalBid>0&&c.value>=c.finalBid){c.value=c.finalBid;addHistory(c,name);render(c);finish(c,true);return;}
     addHistory(c,name);render(c);
@@ -335,7 +341,7 @@ h1 em{color:#ff7958}
 
   function setupTemporaryEntry(){
     var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
-    function show(user){id("sessionUser").textContent=user.name+" (@"+user.username+")";overlay.style.display="none";strip.style.display="flex";}
+    function show(user){currentUsername=String(user.username||"").toLowerCase();balance=loadBalance(currentUsername);updateBalanceDisplay();id("sessionUser").textContent=user.name+" (@"+user.username+")";overlay.style.display="none";strip.style.display="flex";}
     try{var active=sessionStorage.getItem("centavos_session");if(active)show(JSON.parse(active));}catch(e){}
     form.addEventListener("submit",function(event){
       event.preventDefault();
@@ -352,7 +358,7 @@ h1 em{color:#ff7958}
       show(user);
     });
     id("sessionExit").addEventListener("click",function(){
-      try{sessionStorage.removeItem("centavos_session");}catch(e){}
+      saveBalance();try{sessionStorage.removeItem("centavos_session");}catch(e){}
       strip.style.display="none";overlay.style.display="flex";form.reset();
       id("entryError").textContent="Sessão encerrada. A conta temporária foi apagada.";
     });
@@ -376,6 +382,7 @@ h1 em{color:#ff7958}
     id("og").addEventListener("click",function(){id("pn").className="pn on";id("pin").focus();});
     id("px").addEventListener("click",function(){id("pn").className="pn";});
     id("pinb").addEventListener("click",function(){if(id("pin").value==="031"){id("gate").style.display="none";id("dash").style.display="block";admin=true;dashboard();}else id("er").textContent="Senha incorreta";});
+    id("grantCredit").addEventListener("click",function(){if(!admin)return;var username=id("creditUser").value.trim().replace(/\\s+/g,"").toLowerCase(),raw=String(id("creditAmount").value).replace(",", "."),amount=Math.round(Number(raw)*100);var msg=id("creditMessage");if(username.length<3||!isFinite(amount)||amount<=0){msg.style.color="#ff8b7c";msg.textContent="Informe um usuário válido e um valor maior que zero.";return;}var total=loadBalance(username)+amount;try{localStorage.setItem(creditKey(username),String(total));}catch(e){msg.style.color="#ff8b7c";msg.textContent="Não foi possível salvar o saldo neste navegador.";return;}if(currentUsername===username){balance=total;updateBalanceDisplay();}msg.style.color="#8ee8aa";msg.textContent="Saldo atualizado para @"+username+": "+money(total);id("creditAmount").value="";});
   }
   try{setupTemporaryEntry();setupPix();init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
 })();
