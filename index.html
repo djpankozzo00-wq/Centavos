@@ -251,6 +251,21 @@ body:not(.authenticated) .w{display:none!important}
 <script>
 (function(){
   function id(x){return document.getElementById(x);}
+  function showNotice(message){
+    var overlay=document.getElementById("siteNotice");
+    if(!overlay){
+      var style=document.createElement("style");
+      style.textContent="#siteNotice{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62)}#siteNotice .noticeBox{width:min(100%,420px);background:#202a32;color:#f5f7fa;border-radius:24px;padding:28px 24px 18px;box-shadow:0 18px 55px rgba(0,0,0,.45);font:16px system-ui,sans-serif}#siteNotice .noticeMessage{font-size:16px;line-height:1.5;overflow-wrap:anywhere}#siteNotice button{display:block;margin:22px 0 0 auto;border:0;background:transparent;color:#83d0f2;font:600 15px system-ui,sans-serif;padding:10px 14px;cursor:pointer}";
+      document.head.appendChild(style);
+      overlay=document.createElement("div");overlay.id="siteNotice";overlay.style.display="none";
+      overlay.innerHTML='<div class="noticeBox" role="alertdialog" aria-modal="true"><div class="noticeMessage"></div><button type="button">OK</button></div>';
+      document.body.appendChild(overlay);
+      overlay.querySelector("button").addEventListener("click",function(){overlay.style.display="none";});
+      overlay.addEventListener("click",function(event){if(event.target===overlay)overlay.style.display="none";});
+    }
+    overlay.querySelector(".noticeMessage").textContent=String(message||"Aviso");
+    overlay.style.display="flex";
+  }
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
   var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   var reserveProducts=[
@@ -279,7 +294,7 @@ body:not(.authenticated) .w{display:none!important}
     if(!c.active||!c.auctionId)return;
     c.button.disabled=true;
     try{const result=await sb.rpc("place_bid",{p_auction_id:c.auctionId});if(result.error)throw result.error;await Promise.all([loadAuction(c),loadBids(c),loadWallet()]);}
-    catch(err){alert(err.message||"Não foi possível registrar o lance.");}
+    catch(err){showNotice(err.message||"Não foi possível registrar o lance.");}
     finally{c.button.disabled=!c.active;}
   }
   function replaceSoldProduct(c){
@@ -318,7 +333,7 @@ body:not(.authenticated) .w{display:none!important}
     var margin=revenue-cost,el=id("tm");el.textContent=(margin<0?"-":"+")+money(Math.abs(margin));el.className=margin<0?"r":"g";
     id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div><div style="margin-top:9px"><label style="font-size:10px;color:#aab8cc">Lance final (R$)</label><div style="display:flex;gap:6px;margin-top:5px"><input id="final'+i+'" type="text" inputmode="decimal" value="'+(c.finalBid>0?(c.finalBid/100).toFixed(2):"") +'" placeholder="Ex.: 150,00" style="flex:1;min-width:0;background:#0b1220;border:1px solid #344258;border-radius:7px;padding:8px;color:white"><button onclick="window.saveFinalBid('+i+')" style="background:#ff5b3b;color:white;border:0;border-radius:7px;padding:0 12px">Salvar</button></div></div></div>';}).join("");
   }
-  window.saveFinalBid=function(index){var input=id("final"+index),raw=input?String(input.value).replace(",",".").trim():"",amount=Math.round(Number(raw)*100),c=cards[index];if(!isFinite(amount)||amount<=0){alert("Informe um lance final válido. Exemplo: 150,00");if(input)input.focus();return;}if(amount<c.value){alert("O lance final precisa ser igual ou maior que o valor atual de "+money(c.value)+".");if(input)input.focus();return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();alert("Lance final salvo para "+c.name.textContent+": "+money(amount));};
+  window.saveFinalBid=function(index){var input=id("final"+index),raw=input?String(input.value).replace(",",".").trim():"",amount=Math.round(Number(raw)*100),c=cards[index];if(!isFinite(amount)||amount<=0){showNotice("Informe um lance final válido. Exemplo: 150,00");if(input)input.focus();return;}if(amount<c.value){showNotice("O lance final precisa ser igual ou maior que o valor atual de "+money(c.value)+".");if(input)input.focus();return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();showNotice("Lance final salvo para "+c.name.textContent+": "+money(amount));};
 
   function crc16(payload){
     var crc=0xFFFF;
@@ -342,13 +357,13 @@ body:not(.authenticated) .w{display:none!important}
     range.addEventListener("input",function(){sync(range.value);});
     id("makePix").addEventListener("click",function(){
       var n=Number(amount.value);
-      if(!isFinite(n)||n<15||n>500||Math.round(n)!==n){alert("Escolha um valor inteiro entre R$ 15 e R$ 500.");return;}
+      if(!isFinite(n)||n<15||n>500||Math.round(n)!==n){showNotice("Escolha um valor inteiro entre R$ 15 e R$ 500.");return;}
       code.value=makePixPayload(n);result.style.display="block";
     });
     id("copyPix").addEventListener("click",function(){
       code.select();code.setSelectionRange(0,code.value.length);
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code.value).then(function(){alert("Código PIX copiado.");}).catch(function(){document.execCommand("copy");alert("Se não copiar automaticamente, mantenha o código pressionado e escolha Copiar.");});}
-      else{document.execCommand("copy");alert("Código PIX copiado. Se necessário, mantenha o código pressionado e escolha Copiar.");}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code.value).then(function(){showNotice("Código PIX copiado.");}).catch(function(){document.execCommand("copy");showNotice("Se não copiar automaticamente, mantenha o código pressionado e escolha Copiar.");});}
+      else{document.execCommand("copy");showNotice("Código PIX copiado. Se necessário, mantenha o código pressionado e escolha Copiar.");}
     });
   }
 
@@ -412,7 +427,7 @@ body:not(.authenticated) .w{display:none!important}
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
     cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];c.image.src=p.img;c.image.alt=p.name;c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
-    cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){if(!currentUser){alert("Entre na sua conta para dar um lance.");return;}bid(c);});});
+    cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){if(!currentUser){showNotice("Entre na sua conta para dar um lance.");return;}bid(c);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active||!c.endsAt)return;c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));if(c.time<=0){finish(c,true);}else render(c);});},1000);
     
     var taps=0,tapReset;
