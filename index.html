@@ -111,22 +111,52 @@ h1 em{color:#ff4d2e;font-style:normal}
 </div>
 
 <script>
-var D=15,N=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],C=[429900,319000,39900],sal=25,meu=0,adm=0;
-var F=c=>"R$ "+(c/100).toFixed(2).replace(".",",");
-var cs=[].map.call(document.querySelectorAll(".a"),function(e,i){return{e:e,i:i,pr:+e.querySelector(".pr").textContent.replace(/\D/g,""),l:e.querySelector(".st b")?+e.querySelector(".st b").textContent.replace(/\D/g,""):0,t:D,ok:1,ld:null,pe:e.querySelector(".pr"),te:e.querySelector(".tm"),le:e.querySelector(".st b"),fe:e.querySelector(".fd"),be:e.querySelector(".b"),ba:e.querySelector(".bn")}});
-var H=cs[0];
-function r(c){c.pe.textContent=F(c.pr);c.te.textContent="00:"+("0"+Math.max(c.t,0)).slice(-2);c.te.className="tm"+(c.t<6?" u":"");if(c.le)c.le.textContent=c.l;if(adm)d()}
-function f(c,n,m){if(!c.fe)return;c.fe.innerHTML='<b>@'+n+'</b> deu um lance em '+F(c.pr)+'<br>'+c.fe.innerHTML;if(c.fe.innerHTML.length>260)c.fe.innerHTML=c.fe.innerHTML.slice(0,c.fe.innerHTML.lastIndexOf("<b>@"))}
-function bid(c,n,m){if(!c.ok)return;c.pr++;c.l++;c.t=D;c.ld=n;if(m){meu++;sal--;document.getElementById("sal").textContent=sal;document.getElementById("me").textContent="seus: "+meu}f(c,n,m);r(c)}
-function fim(c){c.ok=0;c.be.disabled=1;c.ba.textContent=c.ld=="você"?"Arrematado por você":"Arrematado por @"+c.ld;c.ba.className="bn on";setTimeout(function(){c.ok=1;c.be.disabled=0;c.ba.className="bn";c.pr=100+Math.floor(Math.random()*8000);c.l=50+Math.floor(Math.random()*900);c.t=D;c.ld=null;r(c)},4000)}
-setInterval(function(){cs.forEach(function(c){if(!c.ok)return;c.t--;c.t<=0?fim(c):r(c)})},1000);
-setInterval(function(){var a=cs.filter(function(c){return c.ok});if(!a.length)return;var c=Math.random()<.6?H:a[Math.floor(Math.random()*a.length)];bid(c,N[Math.floor(Math.random()*N.length)],0)},1100);
-cs.forEach(function(c){c.be.onclick=function(){if(!c.ok)return;if(sal<1)return alert("Saldo zerado");bid(c,"você",1)}});
-function d(){var rv=0,ct=0;cs.forEach(function(c,i){rv+=c.l*100;ct+=C[i]});document.getElementById("tr").textContent=F(rv);document.getElementById("tc").textContent=F(ct);var m=rv-ct,e=document.getElementById("tm");e.textContent=(m<0?"-":"+")+F(Math.abs(m));e.className=m<0?"r":"g";document.getElementById("rows").innerHTML=cs.map(function(c,i){var p=Math.min(100,c.l*100/C[i]*100);return'<div class="rw"><div class="t"><span>'+c.e.querySelector(".n").textContent+'</span><b>'+F(c.l*100)+'</b></div><div class="bar"><i class="'+(p<60?"b":p<100?"w":"")+'" style="width:'+p+'%"></i></div><div class="mt"><span>'+c.l+' lances</span><span>'+p.toFixed(0)+'% do custo</span></div></div>'}).join("")}
-document.getElementById("og").onclick=function(){document.getElementById("pn").className="pn on";document.getElementById("pin").focus()};
-document.getElementById("px").onclick=function(){document.getElementById("pn").className="pn"};
-document.getElementById("pinb").onclick=function(){if(document.getElementById("pin").value=="031"){document.getElementById("gate").style.display="none";document.getElementById("dash").style.display="block";adm=1;d()}else document.getElementById("er").textContent="Senha incorreta"};
-cs.forEach(r);
+(function(){
+  function id(x){return document.getElementById(x);}
+  function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
+  var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900],balance=25,mine=0,admin=false,cards=[];
+  function render(c){
+    c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
+    c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;if(admin)dashboard();
+  }
+  function addHistory(c,name){
+    if(!c.feed)return;c.feed.innerHTML="<b>@"+name+"</b> deu um lance em "+money(c.value)+"<br>"+c.feed.innerHTML;
+    if(c.feed.innerHTML.length>260){var cut=c.feed.innerHTML.lastIndexOf("<b>@");if(cut>0)c.feed.innerHTML=c.feed.innerHTML.slice(0,cut);}
+  }
+  function bid(c,name,personal){
+    if(!c.active)return;
+    if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;mine++;id("sal").textContent=balance;if(id("me"))id("me").textContent="seus: "+mine;}
+    c.value++;c.bids++;c.time=seconds;c.last=name;addHistory(c,name);render(c);
+  }
+  function finish(c){
+    c.active=false;c.button.disabled=true;c.button.textContent=c.last==="você"?"Arrematado por você":"Arrematado por @"+(c.last||"—");
+    c.banner.className="bn on";c.banner.textContent=c.button.textContent;
+    setTimeout(function(){c.active=true;c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.value=100+Math.floor(Math.random()*8000);c.bids=50+Math.floor(Math.random()*900);c.time=seconds;c.last=null;render(c);},4000);
+  }
+  function dashboard(){
+    var revenue=0,cost=0;cards.forEach(function(c,i){revenue+=c.bids*100;cost+=costs[i]||0;});
+    id("tr").textContent=money(revenue);id("tc").textContent=money(cost);
+    var margin=revenue-cost,el=id("tm");el.textContent=(margin<0?"-":"+")+money(Math.abs(margin));el.className=margin<0?"r":"g";
+    id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div></div>';}).join("");
+  }
+  function init(){
+    var elements=document.querySelectorAll(".a");
+    for(var i=0;i<elements.length;i++){
+      var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
+      if(!price||!timer||!button)continue;
+      var count=e.querySelector(".st b");
+      cards.push({element:e,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null});
+    }
+    if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
+    cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
+    setInterval(function(){cards.forEach(function(c){if(!c.active)return;c.time--;if(c.time<=0)finish(c);else render(c);});},1000);
+    setInterval(function(){var active=cards.filter(function(c){return c.active;});if(!active.length)return;var first=cards[0],target=Math.random()<0.6&&first.active?first:active[Math.floor(Math.random()*active.length)];bid(target,names[Math.floor(Math.random()*names.length)],false);},1100);
+    id("og").addEventListener("click",function(){id("pn").className="pn on";id("pin").focus();});
+    id("px").addEventListener("click",function(){id("pn").className="pn";});
+    id("pinb").addEventListener("click",function(){if(id("pin").value==="031"){id("gate").style.display="none";id("dash").style.display="block";admin=true;dashboard();}else id("er").textContent="Senha incorreta";});
+  }
+  try{init();}catch(err){var box=document.createElement("div");box.style.cssText="position:fixed;bottom:8px;left:8px;right:8px;z-index:99;background:#5b1717;color:white;padding:10px;border-radius:8px;font:12px sans-serif";box.textContent="Erro ao iniciar a simulação: "+err.message;document.body.appendChild(box);console.error(err);}
+})();
 </script>
 </body>
 </html>
