@@ -197,11 +197,14 @@ h1 em{color:#ff7958}
   function bid(c,name,personal){
     if(!c.active)return;
     if(personal){if(balance<1){alert("Saldo zerado");return;}balance--;mine++;id("sal").textContent=balance;if(id("me"))id("me").textContent="seus: "+mine;}
-    c.value++;c.bids++;c.time=seconds;c.last=name;addHistory(c,name);render(c);
+    c.value++;c.bids++;c.time=seconds;c.last=name;
+    if(c.finalBid>0&&c.value>=c.finalBid){c.value=c.finalBid;addHistory(c,name);render(c);finish(c,true);return;}
+    addHistory(c,name);render(c);
   }
-  function finish(c){
-    c.active=false;c.button.disabled=true;c.button.textContent=c.last==="você"?"Arrematado por você":"Arrematado por @"+(c.last||"—");
+  function finish(c,finalReached){
+    c.active=false;c.button.disabled=true;c.button.textContent=finalReached?"Lance final atingido":(c.last==="você"?"Arrematado por você":"Arrematado por @"+(c.last||"—"));
     c.banner.className="bn on";c.banner.textContent=c.button.textContent;
+    if(finalReached)return;
     setTimeout(function(){c.active=true;c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.value=100+Math.floor(Math.random()*8000);c.bids=50+Math.floor(Math.random()*900);c.time=seconds;c.last=null;render(c);},4000);
   }
   function dashboard(){
@@ -216,7 +219,7 @@ h1 em{color:#ff7958}
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
       if(!price||!timer||!button)continue;
       var count=e.querySelector(".st b");
-      cards.push({element:e,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null});
+      cards.push({element:e,price:price,timer:timer,button:button,originalButton:button.textContent,banner:e.querySelector(".bn"),feed:e.querySelector(".fd"),count:count,value:parseInt(price.textContent.replace(/[^0-9]/g,""),10)||0,bids:count?(parseInt(count.textContent.replace(/[^0-9]/g,""),10)||0):0,time:seconds,active:true,last:null,finalBid:0});
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
     cards.forEach(function(c){render(c);c.button.addEventListener("click",function(){bid(c,"você",true);});});
