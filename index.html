@@ -169,7 +169,7 @@ h1 em{color:#ff7958}
 
 body:not(.authenticated) .w{display:none!important}
 
-#currentAuctionAdmin{margin:12px 0;padding:13px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px}#currentAuctionAdmin .currentAdminHead{display:flex;gap:12px;align-items:center}#currentAuctionAdmin img{width:88px;height:78px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}#currentAuctionAdmin .currentAdminInfo{min-width:0;flex:1}#currentAuctionAdmin .currentAdminInfo b{display:block;color:#fff;font-size:12px;line-height:1.4}#currentAuctionAdmin .currentAdminInfo small{display:block;color:#aab8cc;font-size:10px;margin-top:5px}#markAuctionSold{width:100%;margin-top:11px;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:none}#productQueueList .queueItem{align-items:center}#productQueueList .queueThumb{width:54px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;flex:none}#productQueueList .queueText{min-width:0;flex:1}#productQueueList .queueText strong{display:block;font-size:11px;line-height:1.35;color:#fff}
+#currentAuctionAdmin{margin:12px 0;padding:13px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px}#currentAuctionAdmin .currentAdminHead{display:flex;gap:12px;align-items:center}#currentAuctionAdmin img{width:88px;height:78px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}#currentAuctionAdmin .currentAdminInfo{min-width:0;flex:1}#currentAuctionAdmin .currentAdminInfo b{display:block;color:#fff;font-size:12px;line-height:1.4}#currentAuctionAdmin .currentAdminInfo small{display:block;color:#aab8cc;font-size:10px;margin-top:5px}#markAuctionSold{width:100%;margin-top:11px;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:none}#productQueueList .queueItem{align-items:center}#productQueueList .queueThumb{width:54px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;flex:none}#productQueueList .queueText{min-width:0;flex:1}#productQueueList .queueText strong{display:block;font-size:11px;line-height:1.35;color:#fff}#productQueueList .queueDelete{flex:none;background:#7f1d1d;color:#fff;border:1px solid #b91c1c;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:700}#productQueueList .queueDelete:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -282,6 +282,16 @@ body:not(.authenticated) .w{display:none!important}
     };
     img.src=url||"";
   }
+  async function deleteQueuedProduct(queueId,button){
+    if(!admin)return;
+    button.disabled=true;button.textContent="Apagando...";
+    try{
+      var r=await sb.rpc("admin_delete_queued_product",{p_queue_id:Number(queueId)});
+      if(r.error)throw r.error;
+      if(!r.data||r.data.success!==true)throw new Error((r.data&&r.data.message)||"Não foi possível apagar o produto.");
+      await loadProductQueue();
+    }catch(e){button.disabled=false;button.textContent="Apagar";showNotice(e.message||"Erro ao apagar produto.");}
+  }
   async function loadProductQueue(){
     if(!admin)return;
     var list=id("productQueueList");if(!list)return;
@@ -290,7 +300,8 @@ body:not(.authenticated) .w{display:none!important}
     if(r.error){list.textContent=r.error.message;return;}
     var items=Array.isArray(r.data)?r.data:[];
     if(!items.length){list.innerHTML="<small style='color:#91a0b6'>A fila está vazia. Gere um produto para adicionar à sequência.</small>";return;}
-    list.innerHTML=items.map(function(p,i){var name=String(p.product_name||"Produto").replace(/[<>&"]/g," ");var image=String(p.product_image||"").replace(/["<>]/g,"");return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><img class="queueThumb" src="'+image+'" alt="'+name+'" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="queueText"><strong>'+name+'</strong><small style="display:block;color:#91a0b6">Mercado: '+money(Number(p.reference_price_cents)||0)+' · Inicial: '+money(Number(p.starting_bid_cents)||0)+'</small></span></div>';}).join("");
+    list.innerHTML=items.map(function(p,i){var name=String(p.product_name||"Produto").replace(/[<>&"]/g," ");var image=String(p.product_image||"").replace(/["<>]/g,"");return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><img class="queueThumb" src="'+image+'" alt="'+name+'" loading="lazy" onerror="this.style.visibility=\\'hidden\\'"><span class="queueText"><strong>'+name+'</strong><small style="display:block;color:#91a0b6">Mercado: '+money(Number(p.reference_price_cents)||0)+' · Inicial: '+money(Number(p.starting_bid_cents)||0)+'</small></span><button type="button" class="queueDelete" data-id="'+Number(p.id)+'">Apagar</button></div>';}).join("");
+    list.querySelectorAll(".queueDelete").forEach(function(button){button.addEventListener("click",function(){deleteQueuedProduct(button.getAttribute("data-id"),button);});});
   }
   async function generateRandomProduct(){
     var btn=id("generateRandomProduct"),msg=id("productQueueMessage");
