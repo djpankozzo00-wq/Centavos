@@ -120,20 +120,36 @@ h1 em{color:#ff7958}
 
 /* Oculta o atalho visual da engrenagem */
 #og{display:none!important}
+
+.section-head{display:flex;align-items:center;gap:10px;margin:22px 2px 11px;color:#f3f6fc;font-size:14px}
+.section-head span{font-size:9px;letter-spacing:1.5px;color:#ff9a7f;border:1px solid rgba(255,112,77,.3);background:rgba(255,112,77,.08);padding:5px 7px;border-radius:5px}
+.section-head b{font-size:14px}
+.cat{font-size:9px;letter-spacing:.8px;color:#93a4bd;font-weight:750;margin:10px 0 5px;line-height:1.4}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.gr .a{min-width:0;padding:12px}
+.gr .p{height:145px}
+.gr .n{min-height:38px;font-size:12px}
+.gr .pr{font-size:19px!important}
+.gr .b{font-size:11px;padding:10px 7px}
+.a.big .cat{margin-top:0}
+@media(max-width:620px){.gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gr .p{height:125px}.gr .a{padding:10px}}
+@media(max-width:360px){.gr{grid-template-columns:1fr}.gr .p{height:160px}}
 </style>
 </head>
 <body>
 <div class="w">
 <button class="og" id="og">⚙</button>
 <div class="h"><span class="l">CENTAVO<b>.</b></span><span class="c">saldo: <b id="sal">25</b></span></div>
-<h1>Um videogame de R$ 4.299 saindo por <em>R$ 84,37</em></h1>
-<p class="s">Cada lance custa R$ 1 e soma 1 centavo. O relógio volta a cada lance.</p>
 
+<h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
+<p class="s">Conheça modelos reais de marcas conhecidas. Esta página é uma demonstração: valores e lances são fictícios.</p>
+<div class="section-head"><span>DESTAQUE</span><b>Leilão principal</b></div>
 <div class="a big">
 <div class="bn"></div>
-<div class="p"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Xbox%20Series%20X%202.jpg?width=500" alt="Xbox Series X"></div>
+<div class="p"><img src="https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200" alt="Console Xbox Series X com controle" loading="lazy"></div>
 <div>
-<p class="n">Xbox Series X 1TB + 2 controles</p>
+<p class="cat">GAMES · MICROSOFT</p>
+<p class="n">Xbox Series X 1TB com controle sem fio</p>
 <div class="pr">R$ 84,37</div>
 <div><span class="tm">00:15</span></div>
 <button class="b">Dar lance por R$ 1,00</button>
@@ -141,75 +157,16 @@ h1 em{color:#ff7958}
 <div class="fd"></div>
 </div>
 </div>
-
+<div class="section-head"><span>CATÁLOGO</span><b>Mais produtos em disputa</b></div>
 <div class="gr">
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Back%20of%20iPhone%2015.jpg?width=400" alt="iPhone 15"></div>
-<p class="n">iPhone 15 128GB</p>
-<div class="pr">R$ 31,90</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/AirFryer2021.jpg?width=400" alt="Air fryer"></div>
-<p class="n">Air fryer 5L</p>
-<div class="pr">R$ 14,75</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-
-<div class="gr">
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=500" alt="Console PlayStation"></div>
-<p class="n">PlayStation 5 Slim</p>
-<div class="pr">R$ 42,60</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500" alt="Notebook"></div>
-<p class="n">Notebook 15,6”</p>
-<div class="pr">R$ 56,20</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=500" alt="Smart TV"></div>
-<p class="n">Smart TV 50 polegadas</p>
-<div class="pr">R$ 38,45</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Fone de ouvido"></div>
-<p class="n">Fone Bluetooth premium</p>
-<div class="pr">R$ 8,90</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Relógio inteligente"></div>
-<p class="n">Smartwatch</p>
-<div class="pr">R$ 12,35</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-<div class="a">
-<div class="bn"></div>
-<div class="p"><img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=500" alt="Câmera digital"></div>
-<p class="n">Câmera digital 4K</p>
-<div class="pr">R$ 27,80</div>
-<div><span class="tm">00:15</span></div>
-<button class="b">Lance R$ 1,00</button>
-</div>
-</div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://www.apple.com/newsroom/images/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/article/Apple-iPhone-15-lineup-hero-geo-230912_inline.jpg.large.jpg" alt="Apple iPhone 15" loading="lazy"></div><p class="cat">CELULARES · APPLE</p><p class="n">Apple iPhone 15 128GB</p><div class="pr">R$ 31,90</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://fastshopbr.vtexassets.com/arquivos/ids/1894354/17482747245979.jpg?v=638838766345130000" alt="Airfryer Philips Walita Série 3000 XL" loading="lazy"></div><p class="cat">ELETRODOMÉSTICOS · PHILIPS WALITA</p><p class="n">Airfryer Philips Walita 5,6L</p><div class="pr">R$ 14,75</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://gmedia.playstation.com/is/image/SIEPDC/ps5-disc-edition-box-image-block-01-en-02apr25?%24100px--t%24=" alt="Console Sony PlayStation 5" loading="lazy"></div><p class="cat">GAMES · SONY</p><p class="n">PlayStation 5 Slim 1TB</p><div class="pr">R$ 42,60</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://hnau.imgix.net/media/catalog/product/8/2/82xa0048au-lenovo-ideapad-slim-3-laptop-arctic-grey-4.jpg" alt="Notebook Lenovo IdeaPad Slim 3" loading="lazy"></div><p class="cat">INFORMÁTICA · LENOVO</p><p class="n">Notebook Lenovo IdeaPad Slim 3</p><div class="pr">R$ 56,20</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://ibyteb2b.vteximg.com.br/arquivos/ids/298361-1000-1000/smart-tv-50-samsung-led-crystal-uhd-4k-u8600f-2025-60hz-wi-fi-bluetooth-3-hdmi-1-usb-01--1---1-.jpg?v=639123145712130000" alt="Smart TV Samsung Crystal UHD 50 polegadas" loading="lazy"></div><p class="cat">TV E ÁUDIO · SAMSUNG</p><p class="n">Smart TV Samsung Crystal UHD 50” 4K</p><div class="pr">R$ 38,45</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://www.jbl.com.br/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw24180335/1.JBL_Tune_770NC_Product%20Image_Hero_Black.png?sh=535&sw=535" alt="Headphone JBL Tune 770NC" loading="lazy"></div><p class="cat">ÁUDIO · JBL</p><p class="n">Headphone JBL Tune 770NC</p><div class="pr">R$ 8,90</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://openbox.ca/cdn/shop/files/4_977b131c-2286-49a2-b048-2a9c488a3d94_1200x.jpg?v=1723506447" alt="Relógio Samsung Galaxy Watch7" loading="lazy"></div><p class="cat">WEARABLES · SAMSUNG</p><p class="n">Samsung Galaxy Watch7</p><div class="pr">R$ 12,35</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
+<div class="a"><div class="bn"></div><div class="p"><img src="https://images.samsung.com/is/image/samsung/p6pim/br/sm-s721blgjzto/gallery/br-galaxy-s24-fe-s721-524823-sm-s721blgjzto-544852303?$1164_776_PNG$=" alt="Samsung Galaxy S24 FE" loading="lazy"></div><p class="cat">CELULARES · SAMSUNG</p><p class="n">Samsung Galaxy S24 FE 128GB</p><div class="pr">R$ 27,80</div><div><span class="tm">00:15</span></div><button class="b">Lance R$ 1,00</button></div>
 </div>
 <div class="ft">Centavo · demonstração</div>
 
@@ -228,7 +185,7 @@ h1 em{color:#ff7958}
 (function(){
   function id(x){return document.getElementById(x);}
   function money(c){return "R$ "+(c/100).toFixed(2).replace(".",",");}
-  var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900,320000,280000,220000,12000,35000,180000],balance=25,mine=0,admin=false,cards=[];
+  var seconds=15,names=["mari","tiao","lucas","cleide","pedro","jv","ana","rafa"],costs=[429900,319000,39900,320000,280000,220000,12000,35000,429900],balance=25,mine=0,admin=false,cards=[];
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
     c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;if(admin)dashboard();
