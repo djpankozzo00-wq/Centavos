@@ -244,7 +244,7 @@ body:not(.authenticated) .w{display:none!important}
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
 <div id="currentAuctionAdmin"></div>
-<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><button class="b" id="generateRandomProduct" type="button">＋ Gerar produto aleatório</button><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
+<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><button class="b" id="generateRandomProduct" type="button"> Ver produto aleatório da internet</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
 <div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
 </div>
@@ -303,19 +303,63 @@ body:not(.authenticated) .w{display:none!important}
     list.innerHTML=items.map(function(p,i){var name=String(p.product_name||"Produto").replace(/[<>&"]/g," ");var image=String(p.product_image||"").replace(/["<>]/g,"");return '<div class="queueItem"><span class="queueNum">'+(i+1)+'</span><img class="queueThumb" src="'+image+'" alt="'+name+'" loading="lazy" onerror="this.style.visibility=\\'hidden\\'"><span class="queueText"><strong>'+name+'</strong><small style="display:block;color:#91a0b6">Mercado: '+money(Number(p.reference_price_cents)||0)+' · Inicial: '+money(Number(p.starting_bid_cents)||0)+'</small></span><button type="button" class="queueDelete" data-id="'+Number(p.id)+'">Apagar</button></div>';}).join("");
     list.querySelectorAll(".queueDelete").forEach(function(button){button.addEventListener("click",function(){deleteQueuedProduct(button.getAttribute("data-id"),button);});});
   }
+  var internetProductCandidate=null;
+  var internetSearchTerms=["smartphone","notebook","smart tv","fone bluetooth","videogame","cafeteira","air fryer","bicicleta","tablet","caixa de som bluetooth","monitor gamer","máquina de lavar","geladeira","liquidificador","câmera digital","aspirador de pó"];
+  async function searchInternetProduct(){
+    var term=internetSearchTerms[Math.floor(Math.random()*internetSearchTerms.length)];
+    var url="https://api.mercadolibre.com/sites/MLB/search?q="+encodeURIComponent(term)+"&limit=50&sort=relevance";
+    var response=await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!response.ok)throw new Error("A busca de produtos está indisponível no momento. Tente novamente.");
+    var data=await response.json();
+    var products=(data.results||[]).filter(function(p){return p.title&&p.thumbnail&&p.price>0;});
+    if(!products.length)throw new Error("Não encontrei produtos com imagem nesta busca. Tente novamente.");
+    var p=products[Math.floor(Math.random()*products.length)];
+    var image=String(p.thumbnail||"").replace(/^http:/,"https:");
+    if(image.indexOf("http")!==0)throw new Error("O produto encontrado não possui uma imagem válida.");
+    return {name:p.title,image:image,category:term,price:Math.round(Number(p.price)*100),url:p.permalink||""};
+  }
   async function generateRandomProduct(){
-    var btn=id("generateRandomProduct"),msg=id("productQueueMessage");
+    var btn=id("generateRandomProduct"),msg=id("productQueueMessage"),preview=id("internetProductPreview");
     if(!admin){showNotice("Acesso restrito ao administrador.");return;}
-    btn.disabled=true;btn.textContent="Gerando produto...";
+    btn.disabled=true;btn.textContent="Procurando produto...";
+    msg.style.color="#aab8cc";msg.textContent="Buscando um produto aleatório no Mercado Livre...";
+    preview.style.display="none";internetProductCandidate=null;
     try{
-      var r=await sb.rpc("admin_generate_random_product");
+      internetProductCandidate=await searchInternetProduct();
+      id("internetProductImage").src=internetProductCandidate.image;
+      id("internetProductName").textContent=internetProductCandidate.name;
+      id("internetProductDetails").textContent="Preço anunciado: "+money(internetProductCandidate.price)+" · Fonte: Mercado Livre";
+      preview.style.display="block";
+      msg.textContent="Confira a imagem e os dados antes de aprovar.";
+    }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível buscar um produto.";}
+    finally{btn.disabled=false;btn.textContent="Ver outro produto aleatório";}
+  }
+  async function approveInternetProduct(){
+    var candidate=internetProductCandidate,button=id("approveInternetProduct"),msg=id("productQueueMessage");
+    if(!admin||!candidate)return;
+    button.disabled=true;button.textContent="Adicionando...";
+    try{
+      var starting=Math.max(1,Math.round(candidate.price*0.55));
+      var r=await sb.rpc("admin_add_approved_product",{
+        p_product_name:candidate.name,
+        p_product_image:candidate.image,
+        p_product_category:candidate.category,
+        p_reference_price_cents:candidate.price,
+        p_starting_bid_cents:starting
+      });
       if(r.error)throw r.error;
-      if(r.data&&r.data.success===false){msg.style.color="#ffb020";msg.textContent=r.data.message||"Não há produtos novos no catálogo.";return;}
-      msg.style.color="#8ee8aa";msg.textContent="Produto adicionado à fila: "+r.data.product_name;
+      if(!r.data||r.data.success!==true)throw new Error((r.data&&r.data.message)||"Não foi possível adicionar o produto.");
+      internetProductCandidate=null;id("internetProductPreview").style.display="none";
+      msg.style.color="#8ee8aa";msg.textContent="Produto aprovado e adicionado aos leilões.";
       await loadProductQueue();
-      var card=cards[0];if(card){await loadAuction(card);}
-    }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível gerar o produto.";}
-    finally{btn.disabled=false;btn.textContent="＋ Gerar produto aleatório";}
+      var card=cards[0];if(card)await loadAuction(card);
+    }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Erro ao adicionar produto.";}
+    finally{button.disabled=false;button.textContent="Sim, leiloar";}
+  }
+  function rejectInternetProduct(){
+    internetProductCandidate=null;id("internetProductPreview").style.display="none";
+    id("productQueueMessage").style.color="#aab8cc";
+    id("productQueueMessage").textContent="Produto recusado. Clique em Ver outro produto aleatório para buscar novamente.";
   }
   var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   var reserveProducts=[
@@ -489,7 +533,7 @@ body:not(.authenticated) .w{display:none!important}
     id("sessionExit").addEventListener("click",async function(){await sb.auth.signOut();document.body.classList.remove("authenticated");currentUser=null;currentProfile=null;currentUsername="";balance=0;admin=false;if(realtimeChannel){await sb.removeChannel(realtimeChannel);realtimeChannel=null;}if(autoBidTimer){clearTimeout(autoBidTimer);autoBidTimer=null;}strip.style.display="none";overlay.style.display="flex";form.reset();setMode("signup");id("dash").style.display="none";id("gate").style.display="block";});
   }
   function init(){
-    id("generateRandomProduct").addEventListener("click",generateRandomProduct);
+    id("generateRandomProduct").addEventListener("click",generateRandomProduct);\n    id("approveInternetProduct").addEventListener("click",approveInternetProduct);\n    id("rejectInternetProduct").addEventListener("click",rejectInternetProduct);
     var elements=document.querySelectorAll(".a.big");
     for(var i=0;i<elements.length;i++){
       var e=elements[i],price=e.querySelector(".pr"),timer=e.querySelector(".tm"),button=e.querySelector("button.b");
