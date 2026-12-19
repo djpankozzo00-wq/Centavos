@@ -427,6 +427,16 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
 <script>
 (function(){
   function id(x){return document.getElementById(x);}
+  // Proteção antecipada: impede o formulário de recarregar a página caso
+  // algum script/serviço falhe antes de o fluxo normal de autenticação iniciar.
+  var authFormReady=false;
+  var earlyAuthForm=id("temporaryForm");
+  if(earlyAuthForm){earlyAuthForm.addEventListener("submit",function(event){
+    if(!authFormReady){event.preventDefault();event.stopImmediatePropagation();
+      var errorBox=id("entryError");
+      if(errorBox)errorBox.textContent="O sistema de login não conseguiu iniciar. Atualize a página; se continuar, envie esta tela ao suporte.";
+    }
+  },true);}
   function showNotice(message){
     var overlay=document.getElementById("siteNotice");
     if(!overlay){
@@ -812,7 +822,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
       })();
       try{return await sessionOpenPromise;}finally{sessionOpenPromise=null;}
     }
-    form.addEventListener("submit",async function(event){
+    authFormReady=true;\n    form.addEventListener("submit",async function(event){
       event.preventDefault();
       if(authSubmit.disabled)return;
       var mode=authMode,username=userInput.value.trim().toLowerCase(),password=passwordInput.value,phone=phoneInput.value.trim();
