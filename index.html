@@ -18,9 +18,9 @@ h1 em{color:#ff4d2e;font-style:normal}
 .s{font-size:12px;color:#8b95a7;margin:0 0 14px}
 .a{background:#12161f;border:1px solid #232a39;border-radius:12px;padding:11px;margin-bottom:10px}
 .a.big{display:grid;grid-template-columns:150px 1fr;gap:12px}
-.p{background:#fff;border-radius:9px;height:110px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.p{background:#fff;border-radius:9px;height:110px;overflow:hidden;display:flex;align-items:center;justify-content:center;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .a.big .p{height:150px}
-.p img{width:100%;height:100%;object-fit:contain}
+.p img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .n{font-size:13px;color:#fff;margin:0 0 6px}
 .pr{font-size:26px;font-weight:700;color:#ffb020;font-variant-numeric:tabular-nums}
 .a:not(.big) .pr{font-size:18px}
@@ -969,10 +969,11 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   }
   function init(){
   
-  // Bloqueia menu de contexto, arraste e gesto de salvar imagens no site.
-  document.addEventListener("contextmenu",function(event){if(event.target&&event.target.closest&&event.target.closest("img"))event.preventDefault();},true);
+  // Reduz opções de salvar/baixar imagens por toque longo ou menu do navegador.
+  document.addEventListener("contextmenu",function(event){if(event.target&&event.target.closest&&event.target.closest(".p, img")){event.preventDefault();event.stopPropagation();}},true);
   document.addEventListener("dragstart",function(event){if(event.target&&event.target.closest&&event.target.closest("img"))event.preventDefault();},true);
-  document.querySelectorAll("img").forEach(function(img){img.setAttribute("draggable","false");img.addEventListener("contextmenu",function(event){event.preventDefault();});});
+  document.addEventListener("selectstart",function(event){if(event.target&&event.target.closest&&event.target.closest(".p"))event.preventDefault();},true);
+  document.querySelectorAll(".p, .p img, img").forEach(function(el){el.setAttribute("draggable","false");el.style.webkitTouchCallout="none";el.style.webkitUserSelect="none";el.style.userSelect="none";el.addEventListener("contextmenu",function(event){event.preventDefault();event.stopPropagation();});});
   id("generateRandomProduct").addEventListener("click",generateRandomProduct);
     id("searchShopeeProduct").addEventListener("click",searchShopeeProducts);
     id("productNameSearch").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();searchShopeeProducts();}});
