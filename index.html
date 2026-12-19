@@ -833,14 +833,19 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
       }
     });
     (async function restoreSession(){
-      authSubmit.disabled=true;submitText.textContent="Verificando sessão...";
+      // A restauração em segundo plano nunca deve bloquear o login manual.
       try{
-        var response=await sb.auth.getSession();
+        var response=await Promise.race([
+          sb.auth.getSession(),
+          new Promise(function(_,reject){setTimeout(function(){reject(new Error("Tempo limite ao verificar sessão salva."));},5000);})
+        ]);
         if(response.error)throw response.error;
         if(response.data&&response.data.session)await enterSession(response.data.session);
       }catch(e){
-        console.error("Falha ao restaurar sessão:",e);
-        showError("Não foi possível verificar sua sessão. Confira sua conexão e tente novamente.");
+        console.warn("Não foi possível restaurar a sessão salva; o login manual continua disponível:",e);
+        if(!document.body.classList.contains("authenticated")){
+          showError("Não foi possível recuperar a sessão anterior. Você pode entrar normalmente abaixo.");
+        }
       }finally{
         authSubmit.disabled=false;
         submitText.textContent=authMode==="signup"?"Criar conta e entrar":"Entrar na minha conta";
