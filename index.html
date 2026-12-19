@@ -899,7 +899,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
         try{await loadWonPurchases();}catch(e){console.error("Falha ao carregar compras:",e);}
         if(admin){try{await loadProductQueue();dashboard();loadRealBuyerHistory();loadPixDeposits();}catch(e){console.error("Falha ao carregar painel administrativo:",e);}}
         var card=cards[0];
-        if(card){try{await loadAuction(card);connectRealtime(card);startAutomaticBids(card);}catch(e){console.error("Falha ao iniciar leilão:",e);}}
+        if(card){try{await loadAuction(card);connectRealtime(card);}catch(e){console.error("Falha ao iniciar leilão:",e);}}
       })();
       try{return await sessionOpenPromise;}finally{sessionOpenPromise=null;}
     }
