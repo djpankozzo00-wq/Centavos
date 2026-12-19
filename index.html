@@ -363,6 +363,7 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
 <div class="fd"></div>
 </div>
 </div>
+<div id="winnerPurchaseNotice" style="display:none;margin:14px 0;padding:15px;background:#102a22;border:1px solid #24845b;border-radius:13px;color:#fff"><b style="display:block;color:#8ee8aa;margin-bottom:6px">🎉 Você venceu um leilão!</b><div id="winnerPurchaseText" style="font-size:13px;line-height:1.5"></div><a id="winnerWhatsApp" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;padding:12px;background:#16a34a;color:#fff;text-decoration:none;border-radius:9px;font-weight:800">Falar pelo WhatsApp para enviar endereço e combinar o recebimento</a><small style="display:block;margin-top:8px;color:#b9d7c9;font-size:10px">Este contato aparece somente após a confirmação da venda pelo administrador.</small></div>
 <div class="section-head" style="display:none"><span>PRÓXIMOS</span><b>Produtos seguintes</b></div>
 <div class="gr">
 <div class="a"><div class="bn"></div><div class="p"><img src="https://www.apple.com/newsroom/images/2023/09/apple-debuts-iphone-15-and-iphone-15-plus/article/Apple-iPhone-15-lineup-hero-geo-230912_inline.jpg.large.jpg" alt="Apple iPhone 15" loading="lazy"></div><p class="cat">CELULARES · APPLE</p><p class="n">Apple iPhone 15 128GB</p><div class="pr">R$ 31,90</div><div><span class="tm">00:15</span></div><button class="b">Dar lance · paga R$ 1,00 e aumenta R$ 0,01</button></div>
@@ -610,22 +611,16 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
   }
   function finish(c,finalReached){
     if(c.advancing||!c.auctionId)return;
-    c.advancing=true;c.active=false;c.button.disabled=true;
-    c.button.textContent=c.bids>0?"Leilão encerrado — próximo produto em instantes":"Tempo encerrado — próximo produto em instantes";
+    c.active=false;c.button.disabled=true;
+    if((c.realBidCount||0)>0){
+      c.button.textContent="Leilão encerrado — aguardando confirmação";
+      c.banner.className="bn on";c.banner.textContent="Lances encerrados. Aguardando confirmação da venda.";
+      if(admin)dashboard();
+      return;
+    }
+    c.advancing=true;c.button.textContent="Tempo encerrado — próximo produto em instantes";
     c.banner.className="bn on";c.banner.textContent=c.button.textContent;
-    setTimeout(async function(){
-      try{
-        const result=await sb.rpc("advance_auction",{p_auction_id:c.auctionId});
-        if(result.error)throw result.error;
-        await loadAuction(c);
-      }catch(err){
-        console.error("Não foi possível avançar o leilão:",err);
-        c.button.textContent="Aguardando próximo produto";
-        c.banner.textContent="Aguardando sincronização do próximo produto...";
-        c.advancing=false;
-        setTimeout(function(){refreshCloud(c);},2500);
-      }
-    },1800);
+    setTimeout(async function(){try{const result=await sb.rpc("advance_auction",{p_auction_id:c.auctionId});if(result.error)throw result.error;await loadAuction(c);}catch(err){console.error("Não foi possível avançar o leilão:",err);c.button.textContent="Aguardando próximo produto";c.banner.textContent="Aguardando sincronização do próximo produto...";c.advancing=false;setTimeout(function(){refreshCloud(c);},2500);}},1800);
   }
   function dashboard(){
     var revenue=0,cost=0;cards.forEach(function(c,i){revenue+=c.bids*100;cost+=costs[i]||0;});
@@ -636,24 +631,23 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
     if(box&&active&&active.auctionId){
       var safeName=String(active.name.textContent||"Produto").replace(/[<>&"]/g," ");
       var safeImage=String(active.image.src||"").replace(/["<>]/g,"");
-      box.innerHTML='<div style="font-size:10px;letter-spacing:1px;color:#ffb020;font-weight:800;margin-bottom:9px">PRODUTO ATUAL EM LEILÃO</div><div class="currentAdminHead"><img src="'+safeImage+'" alt="'+safeName+'" onerror="this.style.visibility=\'hidden\'"><div class="currentAdminInfo"><b>'+safeName+'</b><small>Lance atual: '+money(active.value)+' · '+(active.active?"Leilão ativo":"Leilão encerrado")+'</small></div></div><button class="b" id="markAuctionSold" type="button" '+(!active.active?"disabled":"")+'>✓ Marcar como vendido</button><small style="display:block;color:#91a0b6;font-size:9px;line-height:1.5;margin-top:7px">O comprador sorteado será fictício e identificado como simulação, não representa uma venda real.</small>';
+      var lead=active.leadingBid,leadName=lead?(lead.profiles&&lead.profiles.display_name||"Usuário"):"Nenhum usuário real";var leadUser=lead&&lead.profiles&&lead.profiles.username?" (@"+lead.profiles.username+")":"";var canSell=!!lead&&(active.realBidCount||0)>0;
+      box.innerHTML='<div style="font-size:10px;letter-spacing:1px;color:#ffb020;font-weight:800;margin-bottom:9px">PRODUTO ATUAL EM LEILÃO</div><div class="currentAdminHead"><img src="'+safeImage+'" alt="'+safeName+'" onerror="this.style.visibility=\'hidden\'"><div class="currentAdminInfo"><b>'+safeName+'</b><small>Lance atual: '+money(active.value)+' · '+(active.active?"Leilão ativo":"Leilão encerrado")+'</small></div></div><div style="margin-top:12px;padding:10px;background:#141c2b;border-radius:9px"><b style="font-size:11px;color:#f4bd58">LIDERANÇA EM TEMPO REAL</b><div style="font-size:12px;color:#fff;margin-top:5px">'+leadName+leadUser+'</div><small style="color:#aab8cc">Valor do lance: '+(lead?money(lead.amount_cents):"—")+' · '+(active.realBidCount||0)+' lance(s) de usuário(s) real(is)</small></div><button class="b" id="markAuctionSold" type="button" '+(!canSell?"disabled":"")+'>✓ Confirmar venda para '+(lead?leadName:"usuário líder")+'</button><small style="display:block;color:#91a0b6;font-size:9px;line-height:1.5;margin-top:7px">Confirme somente depois de receber e conferir o pagamento. Após a confirmação, o vencedor verá o botão para falar pelo WhatsApp.</small>';
     }else if(box){box.innerHTML='<small style="color:#91a0b6">Nenhum produto ativo no momento.</small>';}
 
   }
   window.markCurrentAuctionSold=async function(){
     var c=cards[0],button=id("markAuctionSold");
-    if(!admin||!c||!c.auctionId||!c.active){showNotice("Não há leilão ativo para marcar como vendido.");return;}
-    if(!confirm("Marcar este produto como vendido em uma SIMULAÇÃO? O comprador será fictício e não haverá venda ou pagamento real."))return;
-    if(button){button.disabled=true;button.textContent="Registrando simulação...";}
+    if(!admin||!c||!c.auctionId||!c.leadingBid){showNotice("Não há lance de usuário real para confirmar.");return;}
+    if(!confirm("Confirma que o pagamento deste produto foi recebido e conferido? O vencedor será "+(c.leadingBid.profiles&&c.leadingBid.profiles.display_name||"o usuário líder")+". O botão de WhatsApp será liberado somente para ele."))return;
+    if(button){button.disabled=true;button.textContent="Confirmando venda...";}
     try{
       var r=await sb.rpc("admin_mark_auction_sold",{p_auction_id:c.auctionId});
       if(r.error)throw r.error;
-      var buyer=r.data&&r.data.buyer_name||"Comprador fictício";
-      showNotice("SIMULAÇÃO DE VENDA concluída. Comprador fictício sorteado: "+buyer+". Nenhuma venda ou pagamento real foi realizado.");
-      await loadProductQueue();
-      await loadAuction(c);
-      dashboard();
-    }catch(e){showNotice(e.message||"Não foi possível marcar como vendido.");if(button){button.disabled=false;button.textContent="✓ Marcar como vendido";}}
+      if(!r.data||r.data.success!==true)throw new Error(r.data&&r.data.message||"Não foi possível confirmar a venda.");
+      showNotice("Venda confirmada para "+(r.data.winner_name||"o vencedor")+". O contato do WhatsApp foi liberado somente para a conta vencedora.");
+      await loadProductQueue();await loadAuction(c);dashboard();
+    }catch(e){showNotice(e.message||"Não foi possível confirmar a venda.");if(button){button.disabled=false;button.textContent="✓ Confirmar venda";}}
   };
   document.addEventListener("click",function(event){if(event.target&&event.target.id==="markAuctionSold")window.markCurrentAuctionSold();});
   window.saveFinalBid=function(index){var input=id("final"+index),raw=input?String(input.value).replace(",",".").trim():"",amount=Math.round(Number(raw)*100),c=cards[index];if(!isFinite(amount)||amount<=0){showNotice("Informe um lance final válido. Exemplo: 150,00");if(input)input.focus();return;}if(amount<c.value){showNotice("O lance final precisa ser igual ou maior que o valor atual de "+money(c.value)+".");if(input)input.focus();return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();showNotice("Lance final salvo para "+c.name.textContent+": "+money(amount));};
@@ -698,9 +692,10 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
   var SUPABASE_KEY="sb_publishable_rbrpIm-heJqexLgDXNrpvQ_lFakQpkz";
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   var currentUser=null,currentProfile=null,authMode="signup",realtimeChannel=null;
+  async function loadWonPurchases(){var panel=id("winnerPurchaseNotice");if(!panel||!currentUser)return;try{var r=await sb.from("auctions").select("id,product_name,current_bid_cents,created_at").eq("winner_id",currentUser.id).eq("status","finished").eq("sold_as_simulation",false).order("created_at",{ascending:false}).limit(5);if(r.error)throw r.error;if(!r.data||!r.data.length){panel.style.display="none";return;}var a=r.data[0];id("winnerPurchaseText").textContent="O produto "+a.product_name+" foi confirmado como seu. Lance vencedor: "+money(a.current_bid_cents)+". Clique abaixo para enviar seu endereço e combinar o pagamento/entrega.";var message="Olá! Minha compra foi confirmada no Leilão de Centavos. Produto: "+a.product_name+". Lance vencedor: "+money(a.current_bid_cents)+". Quero enviar meu endereço e combinar o pagamento e o recebimento.";id("winnerWhatsApp").href="https://wa.me/5577920049252?text="+encodeURIComponent(message);panel.style.display="block";}catch(e){console.error("Não foi possível carregar compras confirmadas:",e);}}
   async function loadWallet(){if(!currentUser)return;const r=await sb.from("wallets").select("balance_cents").eq("user_id",currentUser.id).single();if(r.error)throw r.error;balance=Number(r.data.balance_cents)||0;updateBalanceDisplay();}
-  async function loadProfile(){if(!currentUser)return;const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw r.error;document.body.classList.add("authenticated");currentProfile=r.data;currentUsername=r.data.username;admin=r.data.role==="admin";id("sessionUser").textContent=r.data.display_name+" (@"+r.data.username+")";id("sessionStrip").style.display="flex";id("temporaryEntry").style.display="none";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";dashboard();loadPixDeposits();}await loadWallet();}
-  async function loadBids(c){if(!c.auctionId)return;const results=await Promise.all([sb.from("bids").select("id,user_id,bidder_name,amount_cents,created_at,profiles(display_name,username)").eq("auction_id",c.auctionId).order("created_at",{ascending:false}).limit(30),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId),sb.from("bids").select("user_id,bidder_name").eq("auction_id",c.auctionId),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId).eq("user_id",currentUser.id)]);for(const q of results)if(q.error)throw q.error;const rows=results[0].data;c.bids=results[1].count||0;const people=new Set(results[2].data.map(x=>x.user_id||("auto:"+x.bidder_name)));c.participants=people.size;if(id("peopleCount"))id("peopleCount").textContent=c.participants;if(id("me"))id("me").textContent="seus: "+(results[3].count||0);if(c.count)c.count.textContent=c.bids;if(c.feed)c.feed.innerHTML=rows.slice(0,5).map(x=>"<b>"+(x.user_id===currentUser.id?"Você":(x.profiles?.display_name||x.bidder_name||"Participante"))+"</b> deu um lance em "+money(x.amount_cents)).join("<br>");if(admin)dashboard();}
+  async function loadProfile(){if(!currentUser)return;const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw r.error;document.body.classList.add("authenticated");currentProfile=r.data;currentUsername=r.data.username;admin=r.data.role==="admin";id("sessionUser").textContent=r.data.display_name+" (@"+r.data.username+")";id("sessionStrip").style.display="flex";id("temporaryEntry").style.display="none";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";dashboard();loadPixDeposits();}await loadWallet();await loadWonPurchases();}
+  async function loadBids(c){if(!c.auctionId)return;const results=await Promise.all([sb.from("bids").select("id,user_id,bidder_name,amount_cents,created_at,profiles(display_name,username)").eq("auction_id",c.auctionId).order("created_at",{ascending:false}).limit(30),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId),sb.from("bids").select("user_id,bidder_name").eq("auction_id",c.auctionId),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId).eq("user_id",currentUser.id),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId).not("user_id","is",null).eq("is_automatic",false),sb.from("bids").select("id,user_id,amount_cents,created_at,profiles(display_name,username)").eq("auction_id",c.auctionId).not("user_id","is",null).eq("is_automatic",false).order("amount_cents",{ascending:false}).order("created_at",{ascending:false}).limit(1).maybeSingle()]);for(const q of results)if(q.error)throw q.error;const rows=results[0].data;c.bids=results[1].count||0;c.realBidCount=results[4].count||0;c.leadingBid=results[5].data||null;const people=new Set(results[2].data.map(x=>x.user_id||("auto:"+x.bidder_name)));c.participants=people.size;if(id("peopleCount"))id("peopleCount").textContent=c.participants;if(id("me"))id("me").textContent="seus: "+(results[3].count||0);if(c.count)c.count.textContent=c.bids;if(c.feed)c.feed.innerHTML=rows.slice(0,5).map(x=>"<b>"+(x.user_id===currentUser.id?"Você":(x.profiles?.display_name||x.bidder_name||"Participante"))+"</b> deu um lance em "+money(x.amount_cents)).join("<br>");if(admin)dashboard();}
   async function loadAuction(c){
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
@@ -750,7 +745,7 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
     }
     autoBidTimer=setTimeout(next,3500+Math.floor(Math.random()*3500));
   }
-  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},()=>refreshCloud(c)).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
+  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async()=>{await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
   function setupTemporaryEntry(){
     var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
     function setMode(mode){authMode=mode;id("authSwitch").setAttribute("data-auth-mode",mode);id("entryUser").style.display="block";id("entryUser").required=true;id("entryPhone").required=mode==="signup";id("entryPhone").style.display=mode==="signup"?"":"none";id("entryPhone").previousElementSibling.style.display=mode==="signup"?"":"none";id("authSubmit").textContent=mode==="signup"?"Criar conta e entrar":"Entrar";id("authSwitch").textContent=mode==="signup"?"Já tenho conta — entrar":"Ainda não tenho conta — criar";id("entryPassword").autocomplete=mode==="signup"?"new-password":"current-password";id("temporaryEntry").querySelector("h2").textContent=mode==="signup"?"Crie sua conta":"Entre na sua conta";id("temporaryEntry").querySelector("p").textContent=mode==="signup"?"Preencha os dados abaixo para entrar no leilão.":"Informe seu usuário e sua senha cadastrados.";id("entryError").textContent="";}
