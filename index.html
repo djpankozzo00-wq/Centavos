@@ -307,22 +307,50 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
 
 /* Impede menu de salvar/arrastar imagens, especialmente a foto do leilão */
 img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important;user-drag:none!important;pointer-events:auto}
+
+/* NOVA EXPERIÊNCIA DE LOGIN E CADASTRO */
+#temporaryEntry{position:fixed!important;inset:0!important;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px 16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,rgba(48,76,119,.62),transparent 48%),linear-gradient(145deg,#080e19 0%,#0b1423 55%,#080d16 100%);backdrop-filter:blur(14px)}
+#temporaryEntry .entry-card{width:min(100%,440px);margin:auto;padding:clamp(22px,5vw,34px);background:linear-gradient(155deg,rgba(26,41,63,.98),rgba(13,22,36,.99));border:1px solid rgba(244,189,88,.25);border-radius:25px;box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05)}
+.entry-brand{display:flex;align-items:center;gap:11px;color:#f5f7fb;font-size:13px;font-weight:900;letter-spacing:1.5px;margin-bottom:31px}.entry-brand b{color:#ff7958}.entry-brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f4bd58,#df873b);color:#172033;font-size:13px;letter-spacing:-1px;box-shadow:0 7px 18px #f4bd5833}
+.entry-eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#f4bd58;margin-bottom:9px}#temporaryEntry h2{font-size:29px;line-height:1.15;letter-spacing:-.8px;color:#fff;margin:0 0 9px}#temporaryEntry #entryDescription{font-size:13px;line-height:1.65;color:#aab8cc;margin:0 0 23px}
+.entry-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin-bottom:22px;background:#0a1321;border:1px solid #2a3a52;border-radius:12px}.entry-tabs button{border:0;border-radius:9px;padding:11px 8px;background:transparent;color:#9eacc1;font:700 12px inherit;cursor:pointer}.entry-tabs button.active{background:linear-gradient(135deg,#f4bd58,#e9a34b);color:#172033;box-shadow:0 4px 13px #0003}.entry-field{margin:0 0 17px}.entry-field[hidden]{display:none!important}.entry-field label{display:block;font-size:12px;font-weight:750;color:#e1e8f2;margin:0 0 8px}.entry-field input{display:block;width:100%;height:49px;padding:0 14px;background:#091321;border:1px solid #354760;border-radius:11px;color:#fff;font:14px inherit;outline:none;transition:border-color .18s,box-shadow .18s}.entry-field input::placeholder{color:#6f7e94}.entry-field input:focus{border-color:#f4bd58;box-shadow:0 0 0 3px #f4bd581c}.entry-field small{display:block;color:#8292aa;font-size:10px;line-height:1.5;margin-top:6px}#entryError{min-height:0;margin:0;color:#ff9b91;font-size:12px;line-height:1.55}#entryError:not(:empty){padding:10px 12px;margin:0 0 13px;border:1px solid #9f413c66;border-radius:9px;background:#7f1d1d22}
+.entry-submit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:51px;padding:0 17px;border:0;border-radius:12px;background:linear-gradient(110deg,#ff815d,#e94c35);color:#fff;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 9px 22px #e94c3530;transition:filter .15s,transform .15s}.entry-submit:hover{filter:brightness(1.07)}.entry-submit:active{transform:scale(.99)}.entry-submit:disabled{opacity:.65;cursor:wait;box-shadow:none}.entry-submit span:last-child{font-size:21px}.entry-security{display:flex;align-items:flex-start;gap:8px;margin-top:19px;padding-top:16px;border-top:1px solid #ffffff14;color:#8292aa;font-size:10px;line-height:1.55}.entry-security span{font-size:13px}
+@media(max-height:700px){#temporaryEntry{align-items:flex-start}.entry-brand{margin-bottom:20px}#temporaryEntry .entry-card{padding:21px}.entry-field{margin-bottom:12px}}
 </style>
 </head>
 <body>
 
-<div id="temporaryEntry"><div class="entry-card">
-<div style="font-size:10px;letter-spacing:2px;color:#ff9a7f;font-weight:800;margin-bottom:12px">LEILÃO DE CENTAVOS</div>
-<h2>Entre na sua conta</h2><p>Informe seu usuário e sua senha cadastrados.</p>
-<form id="temporaryForm">
-<label for="entryUser">Nome de usuário</label><input id="entryUser" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Seu nome de usuário">
-<label for="entryPhone" style="display:none">WhatsApp para contato</label><input id="entryPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(DDD) 99999-9999" style="display:none">
-<label for="entryPassword">Senha</label><input id="entryPassword" type="password" minlength="8" autocomplete="current-password" required placeholder="Sua senha">
-<button class="b" id="authSubmit" type="submit" style="width:100%;margin-top:18px">Entrar</button>
-<button id="authSwitch" data-auth-mode="signin" type="button" style="width:100%;margin-top:9px;background:transparent;border:1px solid #43516a;color:#dce5f4;border-radius:9px;padding:11px">Ainda não tenho conta — criar</button><div id="entryError"></div>
-</form>
-
-</div></div>
+<div id="temporaryEntry" aria-label="Acesso ao Leilão de Centavos">
+  <section class="entry-card">
+    <div class="entry-brand"><span class="entry-brand-mark">LC</span><span>LEILÃO DE <b>CENTAVOS</b></span></div>
+    <div class="entry-eyebrow">ÁREA DO PARTICIPANTE</div>
+    <h2 id="entryTitle">Bem-vindo de volta</h2>
+    <p id="entryDescription">Entre com seus dados para acompanhar os leilões e seus lances.</p>
+    <div class="entry-tabs" role="group" aria-label="Tipo de acesso">
+      <button type="button" id="tabSignin" class="active" aria-pressed="true">Entrar</button>
+      <button type="button" id="tabSignup" aria-pressed="false">Criar conta</button>
+    </div>
+    <form id="temporaryForm" novalidate>
+      <div class="entry-field">
+        <label for="entryUser">Nome de usuário</label>
+        <input id="entryUser" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Digite seu usuário">
+        <small>De 3 a 24 letras, números ou underline.</small>
+      </div>
+      <div class="entry-field" id="phoneField" hidden>
+        <label for="entryPhone">WhatsApp com DDD</label>
+        <input id="entryPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(DDD) 99999-9999">
+      </div>
+      <div class="entry-field">
+        <label for="entryPassword">Senha</label>
+        <input id="entryPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Digite sua senha">
+        <small>Mínimo de 8 caracteres.</small>
+      </div>
+      <div id="entryError" role="alert" aria-live="polite"></div>
+      <button class="entry-submit" id="authSubmit" type="submit"><span id="authSubmitText">Entrar na minha conta</span><span aria-hidden="true">→</span></button>
+    </form>
+    <div class="entry-security"><span>🔒</span> Seus dados são protegidos e sua sessão pode ficar salva neste dispositivo.</div>
+  </section>
+</div>
 
 <div class="w">
 <button class="og" id="og" type="button">⚙</button>
@@ -727,14 +755,99 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
   }
   function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async()=>{await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
   function setupTemporaryEntry(){
-    var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
-    function setMode(mode){authMode=mode;id("authSwitch").setAttribute("data-auth-mode",mode);id("entryUser").style.display="block";id("entryUser").required=true;id("entryPhone").required=mode==="signup";id("entryPhone").style.display=mode==="signup"?"":"none";id("entryPhone").previousElementSibling.style.display=mode==="signup"?"":"none";id("authSubmit").textContent=mode==="signup"?"Criar conta e entrar":"Entrar";id("authSwitch").textContent=mode==="signup"?"Já tenho conta — entrar":"Ainda não tenho conta — criar";id("entryPassword").autocomplete=mode==="signup"?"new-password":"current-password";id("temporaryEntry").querySelector("h2").textContent=mode==="signup"?"Crie sua conta":"Entre na sua conta";id("temporaryEntry").querySelector("p").textContent=mode==="signup"?"Preencha os dados abaixo para entrar no leilão.":"Informe seu usuário e sua senha cadastrados.";id("entryError").textContent="";}
-    setMode("signin");
-    id("authSwitch").onclick=function(){var current=authMode;setMode(current==="signup"?"signin":"signup");};
-    async function enterSession(session){if(!session||!session.user)throw new Error("Não foi possível recuperar sua sessão. Entre novamente.");currentUser=session.user;await loadProfile();document.body.classList.add("authenticated");id("temporaryEntry").style.display="none";id("sessionStrip").style.display="flex";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";}try{await loadWallet();}catch(walletError){console.error("Falha ao carregar carteira:",walletError);balance=0;updateBalanceDisplay();id("er").textContent="Sua conta entrou, mas não foi possível carregar o saldo. Atualize a página."; }try{await loadWonPurchases();}catch(purchaseError){console.error("Falha ao carregar compras:",purchaseError);}if(admin){try{await loadProductQueue();dashboard();loadPixDeposits();}catch(adminError){console.error("Falha ao carregar painel administrativo:",adminError);id("er").textContent="Conta conectada. Alguns dados do painel administrativo não carregaram.";} }const card=cards[0];if(card){try{await loadAuction(card);connectRealtime(card);startAutomaticBids(card);}catch(auctionError){console.error("Falha ao iniciar leilão:",auctionError);}}}
-    var sessionBootstrapped=false;async function restoreSession(){if(sessionBootstrapped)return;sessionBootstrapped=true;id("authSubmit").disabled=true;id("authSubmit").textContent="Verificando sessão...";id("entryError").textContent="";try{var response=await sb.auth.getSession();if(response.error)throw response.error;if(response.data&&response.data.session){await enterSession(response.data.session);}else{id("entryError").textContent="";}}catch(e){console.error("Falha ao restaurar sessão:",e);id("entryError").textContent="Não foi possível restaurar sua sessão: "+(e.message||"verifique sua conexão e tente novamente.");}finally{id("authSubmit").disabled=false;id("authSubmit").textContent=authMode==="signup"?"Criar conta e entrar":"Entrar";}}sb.auth.onAuthStateChange(function(event,session){if(session&&(event==="SIGNED_IN"||event==="INITIAL_SESSION"||event==="TOKEN_REFRESHED")){Promise.resolve().then(async function(){try{await enterSession(session);}catch(e){console.error("Falha ao abrir a conta:",e);id("entryError").textContent="Sua autenticação foi aceita, mas o perfil não carregou: "+(e.message||"tente novamente.");}});}});restoreSession();
-    form.addEventListener("submit",async function(event){event.preventDefault();const mode=authMode==="signup"?"signup":"signin";setMode(mode);const submit=id("authSubmit");submit.disabled=true;submit.textContent="Aguarde...";id("entryError").textContent="";try{const username=id("entryUser").value.trim().toLowerCase(),password=id("entryPassword").value,phone=id("entryPhone").value.trim();if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error("Use de 3 a 24 letras, números ou _.");if(password.length<8)throw new Error("A senha deve ter pelo menos 8 caracteres.");if(mode==="signup"&&phone.replace(/\D/g,"").length<10)throw new Error("Informe um WhatsApp válido com DDD.");const email=username+"@users.centavos.com";let result;if(mode==="signup"){result=await sb.auth.signUp({email,password,options:{data:{username,display_name:username,whatsapp:phone}}});if(result.error)throw result.error;if(!result.data.session){id("entryError").textContent="O cadastro precisa de confirmação de e-mail. Desative a confirmação de e-mail no Supabase para liberar a entrada imediata.";return;}}else{result=await sb.auth.signInWithPassword({email,password});if(result.error)throw result.error;}if(!result.data.session)throw new Error("O servidor confirmou a operação, mas não retornou uma sessão. Tente entrar novamente.");await enterSession(result.data.session);id("entryPassword").value="";}catch(e){id("entryError").textContent=e.message||"Não foi possível autenticar.";}finally{submit.disabled=false;submit.textContent=authMode==="signup"?"Criar conta e entrar":"Entrar";}});
+    var form=id("temporaryForm"),authSubmit=id("authSubmit"),submitText=id("authSubmitText");
+    var phoneField=id("phoneField"),phoneInput=id("entryPhone"),userInput=id("entryUser"),passwordInput=id("entryPassword");
+    var entryError=id("entryError"),entryTitle=id("entryTitle"),entryDescription=id("entryDescription");
+    var tabSignin=id("tabSignin"),tabSignup=id("tabSignup"),sessionOpenPromise=null,openedUserId=null;
+    function setMode(mode){
+      authMode=mode==="signup"?"signup":"signin";
+      var signup=authMode==="signup";
+      tabSignin.classList.toggle("active",!signup);tabSignup.classList.toggle("active",signup);
+      tabSignin.setAttribute("aria-pressed",String(!signup));tabSignup.setAttribute("aria-pressed",String(signup));
+      phoneField.hidden=!signup;phoneInput.required=signup;
+      passwordInput.autocomplete=signup?"new-password":"current-password";
+      entryTitle.textContent=signup?"Crie sua conta":"Bem-vindo de volta";
+      entryDescription.textContent=signup?"Cadastre seus dados para participar dos leilões.":"Entre com seus dados para acompanhar os leilões e seus lances.";
+      submitText.textContent=signup?"Criar conta e entrar":"Entrar na minha conta";
+      entryError.textContent="";
+    }
+    tabSignin.addEventListener("click",function(){setMode("signin");});
+    tabSignup.addEventListener("click",function(){setMode("signup");});
+    function showError(message){entryError.textContent=message||"Não foi possível concluir. Tente novamente.";}
+    async function enterSession(session){
+      if(!session||!session.user)throw new Error("A autenticação não retornou uma sessão válida.");
+      if(openedUserId===session.user.id&&document.body.classList.contains("authenticated"))return;
+      if(sessionOpenPromise)return sessionOpenPromise;
+      sessionOpenPromise=(async function(){
+        currentUser=session.user;
+        await loadProfile();
+        document.body.classList.add("authenticated");
+        id("temporaryEntry").style.display="none";
+        id("sessionStrip").style.display="flex";
+        openedUserId=session.user.id;
+        if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";}
+        try{await loadWallet();}catch(e){console.error("Falha ao carregar carteira:",e);id("er").textContent="Conta conectada. O saldo não pôde ser atualizado agora.";}
+        try{await loadWonPurchases();}catch(e){console.error("Falha ao carregar compras:",e);}
+        if(admin){try{await loadProductQueue();dashboard();loadPixDeposits();}catch(e){console.error("Falha ao carregar painel administrativo:",e);}}
+        var card=cards[0];
+        if(card){try{await loadAuction(card);connectRealtime(card);startAutomaticBids(card);}catch(e){console.error("Falha ao iniciar leilão:",e);}}
+      })();
+      try{return await sessionOpenPromise;}finally{sessionOpenPromise=null;}
+    }
+    form.addEventListener("submit",async function(event){
+      event.preventDefault();
+      if(authSubmit.disabled)return;
+      var mode=authMode,username=userInput.value.trim().toLowerCase(),password=passwordInput.value,phone=phoneInput.value.trim();
+      entryError.textContent="";
+      if(!/^[a-z0-9_]{3,24}$/.test(username)){showError("Use um usuário com 3 a 24 letras, números ou underline.");return;}
+      if(password.length<8){showError("A senha precisa ter pelo menos 8 caracteres.");return;}
+      if(mode==="signup"&&phone.replace(/\D/g,"").length<10){showError("Informe um WhatsApp válido com DDD.");return;}
+      authSubmit.disabled=true;submitText.textContent=mode==="signup"?"Criando sua conta...":"Verificando seus dados...";
+      try{
+        var email=username+"@users.centavos.com",result;
+        if(mode==="signup"){
+          result=await sb.auth.signUp({email:email,password:password,options:{data:{username:username,display_name:username,whatsapp:phone}}});
+          if(result.error)throw result.error;
+          if(!result.data||!result.data.session)throw new Error("O cadastro foi recebido, mas a confirmação de e-mail está ativa no sistema. Peça ao suporte para verificar essa configuração antes de tentar novamente.");
+        }else{
+          result=await sb.auth.signInWithPassword({email:email,password:password});
+          if(result.error)throw result.error;
+          if(!result.data||!result.data.session)throw new Error("Login aceito, mas a sessão não foi retornada. Tente novamente.");
+        }
+        await enterSession(result.data.session);
+        passwordInput.value="";
+      }catch(e){
+        console.error("Erro de autenticação:",e);
+        showError(e&&e.message?e.message:"Não foi possível autenticar. Confira os dados e tente novamente.");
+      }finally{
+        authSubmit.disabled=false;
+        submitText.textContent=authMode==="signup"?"Criar conta e entrar":"Entrar na minha conta";
+      }
+    });
+    sb.auth.onAuthStateChange(function(event,session){
+      if(event==="INITIAL_SESSION"&&session){
+        Promise.resolve().then(async function(){
+          try{await enterSession(session);}
+          catch(e){console.error("Falha ao restaurar sessão:",e);showError("Sua sessão existe, mas o perfil não carregou: "+(e.message||"tente novamente."));}
+        });
+      }
+    });
+    (async function restoreSession(){
+      authSubmit.disabled=true;submitText.textContent="Verificando sessão...";
+      try{
+        var response=await sb.auth.getSession();
+        if(response.error)throw response.error;
+        if(response.data&&response.data.session)await enterSession(response.data.session);
+      }catch(e){
+        console.error("Falha ao restaurar sessão:",e);
+        showError("Não foi possível verificar sua sessão. Confira sua conexão e tente novamente.");
+      }finally{
+        authSubmit.disabled=false;
+        submitText.textContent=authMode==="signup"?"Criar conta e entrar":"Entrar na minha conta";
+      }
+    })();
     id("sessionExit").addEventListener("click",function(){window.location.reload();});
+    setMode("signin");
   }
   function init(){
   
