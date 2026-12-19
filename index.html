@@ -507,7 +507,24 @@ body:not(.authenticated) .w{display:none!important}
   async function loadAuction(c){
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
-    if(!r.data){c.active=false;c.button.disabled=true;c.button.textContent="Aguardando próximo leilão";return;}
+    if(!r.data){
+      c.active=false;c.button.disabled=true;c.button.textContent="Preparando próximo leilão...";
+      const latest=await sb.from("auctions").select("id").order("created_at",{ascending:false}).limit(1).maybeSingle();
+      if(latest.error)throw latest.error;
+      if(latest.data&&latest.data.id){
+        const advance=await sb.rpc("advance_auction",{p_auction_id:latest.data.id});
+        if(advance.error)throw advance.error;
+        const retry=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
+        if(retry.error)throw retry.error;
+        if(retry.data){r.data=retry.data;}
+      }
+      if(!r.data){
+        c.button.textContent="Aguardando próximo leilão";
+        c.banner.className="bn on";c.banner.textContent="Preparando o próximo produto...";
+        setTimeout(function(){refreshCloud(c);},2500);
+        return;
+      }
+    }
     const a=r.data,changed=String(c.auctionId||"")!==String(a.id);
     c.auctionId=a.id;
     if(changed){c.advancing=false;c.finalBid=0;activeBots={};mine=0;if(id("me"))id("me").textContent="seus: 0";if(id("peopleCount"))id("peopleCount").textContent="0";if(c.feed)c.feed.innerHTML="";}
