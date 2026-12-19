@@ -434,11 +434,14 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
   async function reviewPixDeposit(requestId,approve,button){
     if(!admin)return;
     button.disabled=true;button.textContent=approve?"Liberando...":"Recusando...";
-    var r=await sb.rpc("admin_review_pix_deposit",{p_request_id:requestId,p_approve:approve});
-    if(r.error){showNotice(r.error.message||"Não foi possível analisar o pedido.");button.disabled=false;return;}
-    showNotice(approve?"Pagamento confirmado e saldo liberado na conta do usuário.":"Solicitação PIX recusada.");
-    await loadPixDeposits();
-    if(currentUser)await loadWallet();
+    try{
+      var r=await sb.rpc("admin_review_pix_deposit",{p_request_id:requestId,p_approve:approve});
+      if(r.error)throw r.error;
+      if(!r.data||r.data.success!==true)throw new Error("O servidor não confirmou a atualização do saldo.");
+      showNotice(approve?"Crédito aprovado no banco de dados. O saldo do usuário será atualizado automaticamente.":"Solicitação PIX recusada.");
+      await loadPixDeposits();
+      if(currentUser)await loadWallet();
+    }catch(e){showNotice("Falha ao liberar saldo: "+(e.message||"erro desconhecido"));button.disabled=false;button.textContent=approve?"Confirmar pagamento e liberar saldo":"Recusar";console.error("Falha ao aprovar PIX:",e);}
   }
   async function loadProductQueue(){
     if(!admin)return;
@@ -700,7 +703,7 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
     }
     autoBidTimer=setTimeout(next,3500+Math.floor(Math.random()*3500));
   }
-  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},()=>refreshCloud(c)).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
+  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},()=>refreshCloud(c)).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
   function setupTemporaryEntry(){
     var overlay=id("temporaryEntry"),form=id("temporaryForm"),strip=id("sessionStrip");
     function setMode(mode){authMode=mode;id("authSwitch").setAttribute("data-auth-mode",mode);id("entryUser").style.display="block";id("entryUser").required=true;id("entryPhone").required=mode==="signup";id("entryPhone").style.display=mode==="signup"?"":"none";id("entryPhone").previousElementSibling.style.display=mode==="signup"?"":"none";id("authSubmit").textContent=mode==="signup"?"Criar conta e entrar":"Entrar";id("authSwitch").textContent=mode==="signup"?"Já tenho conta — entrar":"Ainda não tenho conta — criar";id("entryPassword").autocomplete=mode==="signup"?"new-password":"current-password";id("temporaryEntry").querySelector("h2").textContent=mode==="signup"?"Crie sua conta":"Entre na sua conta";id("temporaryEntry").querySelector("p").textContent=mode==="signup"?"Preencha os dados abaixo para entrar no leilão.":"Informe seu usuário e sua senha cadastrados.";id("entryError").textContent="";}
