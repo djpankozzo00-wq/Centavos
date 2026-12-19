@@ -313,13 +313,13 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
 
 <div id="temporaryEntry"><div class="entry-card">
 <div style="font-size:10px;letter-spacing:2px;color:#ff9a7f;font-weight:800;margin-bottom:12px">LEILÃO DE CENTAVOS</div>
-<h2>Crie sua conta</h2><p>Preencha os dados abaixo para entrar no leilão.</p>
+<h2>Entre na sua conta</h2><p>Informe seu usuário e sua senha cadastrados.</p>
 <form id="temporaryForm">
-<label for="entryUser">Nome de usuário</label><input id="entryUser" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Escolha seu nome de usuário">
-<label for="entryPhone">WhatsApp para contato</label><input id="entryPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="(DDD) 99999-9999">
-<label for="entryPassword">Senha (mínimo 8 caracteres)</label><input id="entryPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Crie uma senha segura">
-<button class="b" id="authSubmit" type="submit" style="width:100%;margin-top:18px">Criar conta</button>
-<button id="authSwitch" data-auth-mode="signup" type="button" style="width:100%;margin-top:9px;background:transparent;border:1px solid #43516a;color:#dce5f4;border-radius:9px;padding:11px">Já tenho conta — entrar</button><div id="entryError"></div>
+<label for="entryUser">Nome de usuário</label><input id="entryUser" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Seu nome de usuário">
+<label for="entryPhone" style="display:none">WhatsApp para contato</label><input id="entryPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(DDD) 99999-9999" style="display:none">
+<label for="entryPassword">Senha</label><input id="entryPassword" type="password" minlength="8" autocomplete="current-password" required placeholder="Sua senha">
+<button class="b" id="authSubmit" type="submit" style="width:100%;margin-top:18px">Entrar</button>
+<button id="authSwitch" data-auth-mode="signin" type="button" style="width:100%;margin-top:9px;background:transparent;border:1px solid #43516a;color:#dce5f4;border-radius:9px;padding:11px">Ainda não tenho conta — criar</button><div id="entryError"></div>
 </form>
 
 </div></div>
