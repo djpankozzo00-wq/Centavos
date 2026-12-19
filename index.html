@@ -798,7 +798,7 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
           currentProfile=null;
           currentUsername=(session.user.user_metadata&&session.user.user_metadata.username)||"";
           id("sessionUser").textContent=currentUsername?("@"+currentUsername):"Usuário conectado";
-          id("er").textContent="Você entrou, mas alguns dados do perfil não puderam ser carregados. Tente atualizar a página.";
+          entryError.textContent="A autenticação foi aceita, mas não foi possível carregar seu perfil. Tente atualizar a página.";
         }
         if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";}
         try{await loadWallet();}catch(e){console.error("Falha ao carregar carteira:",e);id("er").textContent="Conta conectada. O saldo não pôde ser atualizado agora.";}
