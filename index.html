@@ -153,7 +153,8 @@ h1 em{color:#ff7958}
 .pix-result{margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,.16)}
 #pixCode{width:100%;resize:vertical;background:#0b1220;border:1px solid #344258;border-radius:8px;padding:10px;color:#dce5f4;font-size:11px;overflow-wrap:anywhere}
 .pix-result small{display:block;color:#a0acc0;font-size:10px;line-height:1.5;margin-top:9px}
-\n
+
+
 #temporaryEntry{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#202b43,#080b12 75%)}
 #temporaryEntry .entry-card{width:min(100%,390px);padding:25px;background:#141c2b;border:1px solid rgba(148,163,184,.24);border-radius:18px;box-shadow:0 24px 70px #0009}
 #temporaryEntry h2{margin:0 0 7px;font-size:23px;color:#fff}
@@ -170,7 +171,9 @@ h1 em{color:#ff7958}
 body:not(.authenticated) .w{display:none!important}
 
 #currentAuctionAdmin select{font-size:12px;min-height:40px}#currentAuctionAdmin{margin:12px 0;padding:13px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px}#currentAuctionAdmin .currentAdminHead{display:flex;gap:12px;align-items:center}#currentAuctionAdmin img{width:88px;height:78px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}#currentAuctionAdmin .currentAdminInfo{min-width:0;flex:1}#currentAuctionAdmin .currentAdminInfo b{display:block;color:#fff;font-size:12px;line-height:1.4}#currentAuctionAdmin .currentAdminInfo small{display:block;color:#aab8cc;font-size:10px;margin-top:5px}#markAuctionSold{width:100%;margin-top:11px;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:none}#productQueueList .queueItem{align-items:center}#productQueueList .queueThumb{width:54px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;flex:none}#productQueueList .queueText{min-width:0;flex:1}#productQueueList .queueText strong{display:block;font-size:11px;line-height:1.35;color:#fff}#productQueueList .queueDelete{flex:none;background:#7f1d1d;color:#fff;border:1px solid #b91c1c;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:700}#productQueueList .queueDelete:disabled{opacity:.55}
-\n.origin-notice{display:flex;gap:12px;align-items:flex-start;margin:14px 0 20px;padding:15px;background:linear-gradient(145deg,rgba(29,43,63,.96),rgba(17,25,39,.98));border:1px solid rgba(148,163,184,.24);border-left:3px solid #ff9a63;border-radius:13px;box-shadow:0 10px 26px rgba(0,0,0,.16)}.origin-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:rgba(255,154,99,.12);border-radius:10px;font-size:19px}.origin-notice strong{display:block;color:#fff;font-size:12px;letter-spacing:.2px;margin:1px 0 7px}.origin-notice p{color:#aebbd0;font-size:11px;line-height:1.65;margin:0 0 6px}.origin-notice p:last-child{margin-bottom:0}\n
+
+.origin-notice{display:flex;gap:12px;align-items:flex-start;margin:14px 0 20px;padding:15px;background:linear-gradient(145deg,rgba(29,43,63,.96),rgba(17,25,39,.98));border:1px solid rgba(148,163,184,.24);border-left:3px solid #ff9a63;border-radius:13px;box-shadow:0 10px 26px rgba(0,0,0,.16)}.origin-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:rgba(255,154,99,.12);border-radius:10px;font-size:19px}.origin-notice strong{display:block;color:#fff;font-size:12px;letter-spacing:.2px;margin:1px 0 7px}.origin-notice p{color:#aebbd0;font-size:11px;line-height:1.65;margin:0 0 6px}.origin-notice p:last-child{margin-bottom:0}
+
 /* Refinamento visual premium - dezembro 2026 */
 :root{
  --brand-gold:#f4bd58;--brand-orange:#ff7958;--surface:#111a2a;
@@ -673,7 +676,9 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   }
   window.saveFinalBid=function(index){var input=id("final"+index),raw=input?String(input.value).replace(",",".").trim():"",amount=Math.round(Number(raw)*100),c=cards[index];if(!isFinite(amount)||amount<=0){showNotice("Informe um lance final válido. Exemplo: 150,00");if(input)input.focus();return;}if(amount<c.value){showNotice("O lance final precisa ser igual ou maior que o valor atual de "+money(c.value)+".");if(input)input.focus();return;}c.finalBid=amount;try{localStorage.setItem("centavo_final_"+index,String(amount));}catch(e){}dashboard();showNotice("Lance final salvo para "+c.name.textContent+": "+money(amount));};
 
-  window.confirmSaleToUser=async function(auctionId){var select=id("sellSelectedUser"),button=id("sellSelectedUserButton"),userId=select&&select.value;if(!admin||!userId)return;var chosen=select.options[select.selectedIndex].text;if(!window.confirm("Confirma vender este produto para "+chosen+"? Esta ação libera a confirmação de compra para o usuário."))return;button.disabled=true;button.textContent="Confirmando venda...";try{var result=await sb.rpc("admin_sell_auction_to_user",{p_auction_id:auctionId,p_user_id:userId});if(result.error)throw result.error;if(!result.data||result.data.success!==true)throw new Error((result.data&&result.data.message)||"Não foi possível confirmar a venda.");showNotice("Venda confirmada para "+result.data.winner_name+".");await loadWonPurchases();var card=cards[0];if(card)await loadAuction(card);}catch(e){showNotice(e.message||"Erro ao confirmar a venda.");button.disabled=false;button.textContent="Confirmar venda para usuário selecionado";}};\n\n  function crc16(payload){
+  window.confirmSaleToUser=async function(auctionId){var select=id("sellSelectedUser"),button=id("sellSelectedUserButton"),userId=select&&select.value;if(!admin||!userId)return;var chosen=select.options[select.selectedIndex].text;if(!window.confirm("Confirma vender este produto para "+chosen+"? Esta ação libera a confirmação de compra para o usuário."))return;button.disabled=true;button.textContent="Confirmando venda...";try{var result=await sb.rpc("admin_sell_auction_to_user",{p_auction_id:auctionId,p_user_id:userId});if(result.error)throw result.error;if(!result.data||result.data.success!==true)throw new Error((result.data&&result.data.message)||"Não foi possível confirmar a venda.");showNotice("Venda confirmada para "+result.data.winner_name+".");await loadWonPurchases();var card=cards[0];if(card)await loadAuction(card);}catch(e){showNotice(e.message||"Erro ao confirmar a venda.");button.disabled=false;button.textContent="Confirmar venda para usuário selecionado";}};
+
+  function crc16(payload){
     var crc=0xFFFF;
     for(var i=0;i<payload.length;i++){
       crc^=payload.charCodeAt(i)<<8;
@@ -822,7 +827,8 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
       })();
       try{return await sessionOpenPromise;}finally{sessionOpenPromise=null;}
     }
-    authFormReady=true;\n    form.addEventListener("submit",async function(event){
+    authFormReady=true;
+    form.addEventListener("submit",async function(event){
       event.preventDefault();
       if(authSubmit.disabled)return;
       var mode=authMode,username=userInput.value.trim().toLowerCase(),password=passwordInput.value,phone=phoneInput.value.trim();
