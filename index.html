@@ -308,15 +308,21 @@ body:not(.authenticated) .w{display:none!important}
   async function searchInternetProduct(){
     var term=internetSearchTerms[Math.floor(Math.random()*internetSearchTerms.length)];
     var url="https://api.mercadolibre.com/sites/MLB/search?q="+encodeURIComponent(term)+"&limit=50&sort=relevance";
-    var response=await fetch(url,{headers:{"Accept":"application/json"}});
-    if(!response.ok)throw new Error("A busca de produtos está indisponível no momento. Tente novamente.");
-    var data=await response.json();
-    var products=(data.results||[]).filter(function(p){return p.title&&p.thumbnail&&p.price>0;});
-    if(!products.length)throw new Error("Não encontrei produtos com imagem nesta busca. Tente novamente.");
-    var p=products[Math.floor(Math.random()*products.length)];
-    var image=String(p.thumbnail||"").replace(/^http:/,"https:");
-    if(image.indexOf("http")!==0)throw new Error("O produto encontrado não possui uma imagem válida.");
-    return {name:p.title,image:image,category:term,price:Math.round(Number(p.price)*100),url:p.permalink||""};
+    try{
+      var response=await fetch(url,{headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      var data=await response.json();
+      var products=(data.results||[]).filter(function(p){return p.title&&p.thumbnail&&p.price>0;});
+      if(!products.length)throw new Error("Nenhum anúncio retornado.");
+      var p=products[Math.floor(Math.random()*products.length)];
+      var image=String(p.thumbnail||"").replace(/^http:/,"https:");
+      if(image.indexOf("http")!==0)throw new Error("Imagem inválida.");
+      return {name:p.title,image:image,category:term,price:Math.round(Number(p.price)*100),url:p.permalink||"",source:"Mercado Livre"};
+    }catch(apiError){
+      if(!Array.isArray(reserveProducts)||!reserveProducts.length)throw new Error("A busca online está indisponível e o catálogo reserva está vazio.");
+      var fallback=reserveProducts[Math.floor(Math.random()*reserveProducts.length)];
+      return {name:fallback.name,image:fallback.img,category:fallback.cat,price:Math.round(Number(fallback.price)*100),url:"",source:"Catálogo reserva"};
+    }
   }
   async function generateRandomProduct(){
     var btn=id("generateRandomProduct"),msg=id("productQueueMessage"),preview=id("internetProductPreview");
@@ -328,9 +334,9 @@ body:not(.authenticated) .w{display:none!important}
       internetProductCandidate=await searchInternetProduct();
       id("internetProductImage").src=internetProductCandidate.image;
       id("internetProductName").textContent=internetProductCandidate.name;
-      id("internetProductDetails").textContent="Preço anunciado: "+money(internetProductCandidate.price)+" · Fonte: Mercado Livre";
+      id("internetProductDetails").textContent="Preço de referência: "+money(internetProductCandidate.price)+" · Fonte: "+internetProductCandidate.source;
       preview.style.display="block";
-      msg.textContent="Confira a imagem e os dados antes de aprovar.";
+      msg.textContent=internetProductCandidate.source==="Mercado Livre"?"Confira a imagem e os dados antes de aprovar.":"A busca online está temporariamente indisponível. Exibindo uma opção do catálogo reserva; confira os dados antes de aprovar.";
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível buscar um produto.";}
     finally{btn.disabled=false;btn.textContent="Ver outro produto aleatório";}
   }
