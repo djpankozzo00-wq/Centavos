@@ -365,7 +365,8 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
 <div id="rows"></div>
 <div id="currentAuctionAdmin"></div>
 <div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><div style="margin:12px 0;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:10px"><label for="productNameSearch" style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px">Pesquisar produto pelo nome na Shopee</label><div style="display:flex;gap:7px"><input id="productNameSearch" type="search" placeholder="Ex.: iPhone 15, televisão Samsung..." style="flex:1;min-width:0;background:#141c2b;border:1px solid #344258;border-radius:8px;padding:10px;color:#fff"><button class="b" id="searchShopeeProduct" type="button" style="width:auto;white-space:nowrap">Pesquisar</button></div><div id="shopeeSearchResults" style="display:grid;gap:7px;margin-top:9px"></div></div><button class="b" id="generateRandomProduct" type="button">Ver produto aleatório na Shopee</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><label for="auctionDiscount" style="display:block;font-size:11px;color:#cbd5e1;margin-top:12px">Desconto sobre o valor de referência</label><select id="auctionDiscount" style="width:100%;background:#141c2b;color:#fff;border:1px solid #344258;border-radius:8px;padding:10px"><option value="50">50% abaixo do valor</option><option value="60">60% abaixo do valor</option><option value="70">70% abaixo do valor</option><option value="80">80% abaixo do valor</option></select><div id="auctionStartingPreview" style="font-size:12px;color:#8ee8aa;margin-top:8px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
-<div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
+<div class="admin-credit" id="pixDepositPanel"><h3>Solicitações de crédito via PIX</h3><p>Quando o usuário clicar em “Copiar código PIX”, o pedido aparecerá aqui. Confira o recebimento no banco antes de aprovar.</p><div id="pixDepositList"><small style="color:#91a0b6">Carregando solicitações...</small></div></div>
+ <div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
 </div>
 </div>
@@ -412,6 +413,32 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
       if(!r.data||r.data.success!==true)throw new Error((r.data&&r.data.message)||"Não foi possível apagar o produto.");
       await loadProductQueue();
     }catch(e){button.disabled=false;button.textContent="Apagar";showNotice(e.message||"Erro ao apagar produto.");}
+  }
+  async function loadPixDeposits(){
+    if(!admin)return;
+    var list=id("pixDepositList");if(!list)return;
+    var r=await sb.rpc("admin_list_pix_deposits");
+    if(r.error){list.textContent=r.error.message;return;}
+    var items=Array.isArray(r.data)?r.data:[];
+    if(!items.length){list.innerHTML="<small style='color:#91a0b6'>Ainda não há solicitações de PIX.</small>";return;}
+    list.innerHTML=items.map(function(p){
+      var who=String(p.display_name||p.username||"Usuário").replace(/[<>&"]/g," ");
+      var username=String(p.username||"").replace(/[<>&"]/g," ");
+      var date=new Date(p.created_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"medium"});
+      var pending=p.status==="pending";
+      return '<div class="queueItem" style="display:block;margin:8px 0;padding:12px;background:#141c2b;border:1px solid #344258;border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:#fff">'+who+' (@'+username+')</b><b style="color:#ffd078">'+money(Number(p.amount_cents)||0)+'</b></div><small style="display:block;color:#aab8cc;margin:7px 0">'+date+' · '+(pending?"Aguardando conferência":p.status==="approved"?"Aprovado":"Recusado")+'</small>'+(pending?'<div style="display:flex;gap:8px"><button type="button" class="b" data-pix-approve="'+Number(p.id)+'" style="background:#15803d;flex:1">Confirmar pagamento e liberar saldo</button><button type="button" class="b" data-pix-reject="'+Number(p.id)+'" style="background:#344258;width:auto">Recusar</button></div>':'')+'</div>';
+    }).join("");
+    list.querySelectorAll("[data-pix-approve]").forEach(function(btn){btn.addEventListener("click",function(){reviewPixDeposit(Number(btn.getAttribute("data-pix-approve")),true,btn);});});
+    list.querySelectorAll("[data-pix-reject]").forEach(function(btn){btn.addEventListener("click",function(){reviewPixDeposit(Number(btn.getAttribute("data-pix-reject")),false,btn);});});
+  }
+  async function reviewPixDeposit(requestId,approve,button){
+    if(!admin)return;
+    button.disabled=true;button.textContent=approve?"Liberando...":"Recusando...";
+    var r=await sb.rpc("admin_review_pix_deposit",{p_request_id:requestId,p_approve:approve});
+    if(r.error){showNotice(r.error.message||"Não foi possível analisar o pedido.");button.disabled=false;return;}
+    showNotice(approve?"Pagamento confirmado e saldo liberado na conta do usuário.":"Solicitação PIX recusada.");
+    await loadPixDeposits();
+    if(currentUser)await loadWallet();
   }
   async function loadProductQueue(){
     if(!admin)return;
@@ -604,10 +631,15 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
       if(!isFinite(n)||n<15||Math.round(n)!==n){showNotice("O valor mínimo para adicionar saldo é R$ 15.");return;}
       code.value=makePixPayload(n);result.style.display="block";
     });
-    id("copyPix").addEventListener("click",function(){
+    id("copyPix").addEventListener("click",async function(){
+      if(!currentUser){showNotice("Entre na sua conta para registrar o pedido de crédito.");return;}
+      var pixCents=Math.round(Number(amount.value)*100);
+      if(!isFinite(pixCents)||pixCents<1500){showNotice("Informe um valor válido para o PIX.");return;}
+      var request=await sb.rpc("request_pix_deposit",{p_amount_cents:pixCents});
+      if(request.error){showNotice(request.error.message||"Não foi possível registrar o pedido PIX.");return;}
       code.select();code.setSelectionRange(0,code.value.length);
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code.value).then(function(){showNotice("Código PIX copiado.");}).catch(function(){document.execCommand("copy");showNotice("Se não copiar automaticamente, mantenha o código pressionado e escolha Copiar.");});}
-      else{document.execCommand("copy");showNotice("Código PIX copiado. Se necessário, mantenha o código pressionado e escolha Copiar.");}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code.value).then(function(){showNotice("Código PIX copiado. Pedido de crédito registrado como pendente. O saldo será liberado após a conferência do pagamento pelo administrador.");}).catch(function(){document.execCommand("copy");showNotice("Pedido PIX registrado como pendente. Após pagar, aguarde a conferência do administrador.");});}
+      else{document.execCommand("copy");showNotice("Pedido PIX registrado como pendente. Após pagar, aguarde a conferência do administrador.");}
     });
   }
 
@@ -617,7 +649,7 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
   var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
   var currentUser=null,currentProfile=null,authMode="signup",realtimeChannel=null;
   async function loadWallet(){if(!currentUser)return;const r=await sb.from("wallets").select("balance_cents").eq("user_id",currentUser.id).single();if(r.error)throw r.error;balance=Number(r.data.balance_cents)||0;updateBalanceDisplay();}
-  async function loadProfile(){if(!currentUser)return;const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw r.error;document.body.classList.add("authenticated");currentProfile=r.data;currentUsername=r.data.username;admin=r.data.role==="admin";id("sessionUser").textContent=r.data.display_name+" (@"+r.data.username+")";id("sessionStrip").style.display="flex";id("temporaryEntry").style.display="none";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";dashboard();}await loadWallet();}
+  async function loadProfile(){if(!currentUser)return;const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw r.error;document.body.classList.add("authenticated");currentProfile=r.data;currentUsername=r.data.username;admin=r.data.role==="admin";id("sessionUser").textContent=r.data.display_name+" (@"+r.data.username+")";id("sessionStrip").style.display="flex";id("temporaryEntry").style.display="none";if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";dashboard();loadPixDeposits();}await loadWallet();}
   async function loadBids(c){if(!c.auctionId)return;const results=await Promise.all([sb.from("bids").select("id,user_id,bidder_name,amount_cents,created_at,profiles(display_name,username)").eq("auction_id",c.auctionId).order("created_at",{ascending:false}).limit(30),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId),sb.from("bids").select("user_id,bidder_name").eq("auction_id",c.auctionId),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId).eq("user_id",currentUser.id)]);for(const q of results)if(q.error)throw q.error;const rows=results[0].data;c.bids=results[1].count||0;const people=new Set(results[2].data.map(x=>x.user_id||("auto:"+x.bidder_name)));c.participants=people.size;if(id("peopleCount"))id("peopleCount").textContent=c.participants;if(id("me"))id("me").textContent="seus: "+(results[3].count||0);if(c.count)c.count.textContent=c.bids;if(c.feed)c.feed.innerHTML=rows.slice(0,5).map(x=>"<b>"+(x.user_id===currentUser.id?"Você":(x.profiles?.display_name||x.bidder_name||"Participante"))+"</b> deu um lance em "+money(x.amount_cents)).join("<br>");if(admin)dashboard();}
   async function loadAuction(c){
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
