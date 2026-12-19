@@ -345,10 +345,6 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     <form id="temporaryForm" novalidate>
       <label for="entryUser">Nome de usuário</label>
       <input id="entryUser" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Digite seu nome de usuário">
-      <div id="phoneField" style="display:none">
-        <label for="entryPhone">WhatsApp para contato</label>
-        <input id="entryPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(DDD) 99999-9999">
-      </div>
       <label for="entryPassword">Senha</label>
       <input id="entryPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Digite sua senha">
       <div id="entryError" role="alert" aria-live="polite"></div>
@@ -853,7 +849,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async(payload)=>{if(payload&&payload.new&&payload.new.status==="finished"&&(payload.new.winner_id||payload.new.sold_as_simulation)){showSoldAnnouncement(payload.new);}await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
   function setupTemporaryEntry(){
     var form=id("temporaryForm"),authSubmit=id("authSubmit"),submitText=id("authSubmitText");
-    var phoneField=id("phoneField"),phoneInput=id("entryPhone"),userInput=id("entryUser"),passwordInput=id("entryPassword");
+    var userInput=id("entryUser"),passwordInput=id("entryPassword");
     var entryError=id("entryError"),entryTitle=id("entryTitle"),entryDescription=id("entryDescription");
     var tabSignin=id("tabSignin"),tabSignup=id("tabSignup"),sessionOpenPromise=null,openedUserId=null;
     function setMode(mode){
@@ -861,7 +857,6 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
       var signup=authMode==="signup";
       tabSignin.classList.toggle("active",!signup);tabSignup.classList.toggle("active",signup);
       tabSignin.setAttribute("aria-pressed",String(!signup));tabSignup.setAttribute("aria-pressed",String(signup));
-      phoneField.hidden=!signup;phoneInput.required=signup;
       passwordInput.autocomplete=signup?"new-password":"current-password";
       entryTitle.textContent=signup?"Crie sua conta":"Bem-vindo de volta";
       entryDescription.textContent=signup?"Cadastre seus dados para participar dos leilões.":"Entre com seus dados para acompanhar os leilões e seus lances.";
@@ -910,16 +905,15 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     form.addEventListener("submit",async function(event){
       event.preventDefault();
       if(authSubmit.disabled)return;
-      var mode=authMode,username=userInput.value.trim().toLowerCase(),password=passwordInput.value,phone=phoneInput.value.trim();
+      var mode=authMode,username=userInput.value.trim().toLowerCase(),password=passwordInput.value;
       entryError.textContent="";
       if(!/^[a-z0-9_]{3,24}$/.test(username)){showError("Use um usuário com 3 a 24 letras, números ou underline.");return;}
       if(password.length<8){showError("A senha precisa ter pelo menos 8 caracteres.");return;}
-      if(mode==="signup"&&phone.replace(/\D/g,"").length<10){showError("Informe um WhatsApp válido com DDD.");return;}
       authSubmit.disabled=true;submitText.textContent=mode==="signup"?"Criando sua conta...":"Verificando seus dados...";
       try{
         var email=username+"@users.centavos.com",result;
         if(mode==="signup"){
-          result=await sb.auth.signUp({email:email,password:password,options:{data:{username:username,display_name:username,whatsapp:phone}}});
+          result=await sb.auth.signUp({email:email,password:password,options:{data:{username:username,display_name:username}}});
           if(result.error)throw result.error;
           if(!result.data||!result.data.session){
             showError("Seu cadastro foi recebido, mas o Supabase está exigindo confirmação por e-mail. Como o cadastro usa nome de usuário, essa confirmação não pode ser concluída por esta tela. Entre em contato com o suporte para liberar o acesso; não tente cadastrar o mesmo usuário novamente.");
