@@ -342,9 +342,9 @@ body:not(.authenticated) .w{display:none!important}
       internetProductCandidate=await searchInternetProduct();
       id("internetProductImage").src=internetProductCandidate.image;
       id("internetProductName").textContent=internetProductCandidate.name;
-      id("internetProductDetails").textContent="Preço de referência: "+money(internetProductCandidate.price)+" · Fonte: "+internetProductCandidate.source;
+      id("internetProductDetails").textContent="Preço de referência: "+money(internetProductCandidate.price)+" · Fonte: "+internetProductCandidate.source+(internetProductCandidate.optionsFound?" · "+internetProductCandidate.optionsFound+" opções encontradas":"");
       preview.style.display="block";
-      msg.textContent=internetProductCandidate.source==="Mercado Livre"?"Confira a imagem e os dados antes de aprovar.":"A busca online está temporariamente indisponível. Exibindo uma opção do catálogo reserva; confira os dados antes de aprovar.";
+      msg.textContent=internetProductCandidate.source==="Shopee"?"Busca ampliada: "+(internetProductCandidate.optionsFound||"várias")+" opções encontradas em 3 categorias. Confira os dados antes de aprovar.":internetProductCandidate.source==="Mercado Livre"?"Produto encontrado no Mercado Livre. Confira os dados antes de aprovar.":"As lojas online não retornaram resultados. Exibindo uma opção do catálogo reserva.";
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível buscar um produto.";}
     finally{btn.disabled=false;btn.textContent="Ver outro produto aleatório";}
   }
