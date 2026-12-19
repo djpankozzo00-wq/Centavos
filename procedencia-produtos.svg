@@ -1,27 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
 <title id="title">Sobre a procedência dos produtos</title>
-<desc id="desc">Aviso completo sobre a possível procedência dos produtos e a necessidade de consultar cada anúncio.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061a35"/><stop offset="1" stop-color="#123d69"/></linearGradient><linearGradient id="gold" x2="1"><stop stop-color="#ffb000"/><stop offset="1" stop-color="#ffd84a"/></linearGradient></defs>
+<desc id="desc">Informações completas sobre possíveis ocorrências logísticas e a importância de consultar cada anúncio.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061a35"/><stop offset="1" stop-color="#123d69"/></linearGradient>
+  <linearGradient id="gold" x2="1"><stop stop-color="#ffb000"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+</defs>
 <rect width="1200" height="900" rx="30" fill="url(#bg)"/>
-<circle cx="1080" cy="90" r="190" fill="#f5a623" opacity=".08"/><circle cx="80" cy="820" r="230" fill="#1685bd" opacity=".10"/>
+<circle cx="1080" cy="90" r="190" fill="#f5a623" opacity=".08"/>
+<circle cx="80" cy="820" r="230" fill="#1685bd" opacity=".10"/>
 <rect x="36" y="30" width="1128" height="118" rx="24" fill="#08284d" stroke="url(#gold)" stroke-width="4"/>
 <text x="600" y="82" text-anchor="middle" font-family="Arial,sans-serif" font-size="40" font-weight="800" fill="#fff">SOBRE A PROCEDÊNCIA</text>
 <text x="600" y="126" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" font-weight="900" fill="#ffc21a">DOS PRODUTOS</text>
+
 <rect x="55" y="185" width="1090" height="385" rx="22" fill="#092b50" stroke="#45617f" stroke-width="2"/>
-<text x="88" y="235" font-family="Arial,sans-serif" font-size="27" font-weight="800" fill="#ffc21a">INFORMAÇÃO SOBRE A ORIGEM</text>
-<g font-family="Arial,sans-serif" font-size="25" font-weight="500" fill="#fff">
- <text x="88" y="295">Os itens disponibilizados em nossos leilões podem ser</text>
- <text x="88" y="337">provenientes de ocorrências logísticas e processos de logística</text>
- <text x="88" y="379">reversa, como entregas não concluídas por endereço não</text>
- <text x="88" y="421">localizado, destinatário ausente, encomendas não retiradas,</text>
- <text x="88" y="463">devoluções ou mercadorias com ocorrência durante o transporte.</text>
-</g>
-<rect x="55" y="600" width="1090" height="245" rx="22" fill="#071d38" stroke="#ffb800" stroke-width="3"/>
-<circle cx="105" cy="654" r="24" fill="#ffc21a"/><text x="105" y="664" text-anchor="middle" font-family="Arial" font-size="31" font-weight="900" fill="#102d4c">!</text>
-<text x="150" y="663" font-family="Arial,sans-serif" font-size="27" font-weight="800" fill="#ffc21a">ATENÇÃO</text>
+<text x="88" y="240" font-family="Arial,sans-serif" font-size="27" font-weight="800" fill="#ffc21a">INFORMAÇÃO SOBRE A ORIGEM</text>
+<path d="M88 260 H1112" stroke="#45617f" stroke-width="2" opacity=".8"/>
 <g font-family="Arial,sans-serif" font-size="24" font-weight="500" fill="#fff">
- <text x="88" y="716">A disponibilidade, a procedência específica e as condições de cada</text>
- <text x="88" y="755">item podem variar. Consulte sempre as informações e imagens</text>
- <text x="88" y="794">apresentadas no anúncio antes de participar do leilão.</text>
+  <text x="88" y="315">Os itens disponibilizados em nossos leilões podem ser</text>
+  <text x="88" y="359">provenientes de ocorrências logísticas e processos de</text>
+  <text x="88" y="403">logística reversa, como entregas não concluídas por endereço</text>
+  <text x="88" y="447">não localizado, destinatário ausente, encomendas não</text>
+  <text x="88" y="491">retiradas, devoluções ou mercadorias com ocorrência durante o transporte.</text>
+</g>
+
+<rect x="55" y="600" width="1090" height="245" rx="22" fill="#071d38" stroke="#ffb800" stroke-width="3"/>
+<circle cx="105" cy="654" r="24" fill="#ffc21a"/>
+<text x="105" y="664" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="900" fill="#102d4c">!</text>
+<text x="150" y="663" font-family="Arial,sans-serif" font-size="27" font-weight="800" fill="#ffc21a">ATENÇÃO</text>
+<path d="M88 685 H1112" stroke="#5c4820" stroke-width="2" opacity=".9"/>
+<g font-family="Arial,sans-serif" font-size="24" font-weight="500" fill="#fff">
+  <text x="88" y="733">A disponibilidade, a procedência específica e as condições</text>
+  <text x="88" y="777">de cada item podem variar. Consulte sempre as informações</text>
+  <text x="88" y="821">e imagens apresentadas no anúncio antes de participar do leilão.</text>
 </g>
 </svg>
