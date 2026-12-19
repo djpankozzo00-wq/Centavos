@@ -535,8 +535,27 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
         var image=String(a.product_image||"").trim();
         var photo=image?'<img src="'+esc(image)+'" alt="'+esc(a.product_name||"Produto")+'" loading="lazy" onerror="this.style.display=\'none\'" style="width:92px;height:92px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;flex:none">':'<div style="width:92px;height:92px;display:grid;place-items:center;background:#172338;border-radius:10px;color:#91a0b6;font-size:10px;flex:none">Sem foto</div>';
         var date=a.created_at?new Date(a.created_at).toLocaleString("pt-BR"):"Data não disponível";
-        return '<div style="display:flex;gap:12px;padding:12px;margin-top:9px;background:#0b1220;border:1px solid #344258;border-radius:12px;align-items:flex-start">'+photo+'<div style="min-width:0;flex:1"><b style="display:block;color:#fff;font-size:12px;line-height:1.45">'+esc(a.product_name||"Produto")+'</b><div style="font-size:10px;color:#aab8cc;margin-top:5px">Comprador: <strong style="color:#8ee8aa">'+esc(a.sold_buyer_name||"Comprador real")+'</strong></div><div style="font-size:10px;color:#aab8cc;margin-top:4px">Categoria: '+esc(a.product_category||"Não informada")+'</div><div style="font-size:10px;color:#aab8cc;margin-top:4px">Valor de referência: '+money(a.reference_price_cents||0)+'</div><div style="font-size:12px;color:#f4bd58;font-weight:800;margin-top:5px">Venda: '+money(a.current_bid_cents||0)+'</div><div style="font-size:9px;color:#718096;margin-top:5px">Leilão #'+esc(a.id)+' · '+esc(date)+'</div></div></div>';
+        return '<div style="display:flex;gap:12px;padding:12px;margin-top:9px;background:#0b1220;border:1px solid #344258;border-radius:12px;align-items:flex-start">'+photo+'<div style="min-width:0;flex:1"><b style="display:block;color:#fff;font-size:12px;line-height:1.45">'+esc(a.product_name||"Produto")+'</b><div style="font-size:10px;color:#aab8cc;margin-top:5px">Comprador: <strong style="color:#8ee8aa">'+esc(a.sold_buyer_name||"Comprador real")+'</strong></div><div style="font-size:10px;color:#aab8cc;margin-top:4px">Categoria: '+esc(a.product_category||"Não informada")+'</div><div style="font-size:10px;color:#aab8cc;margin-top:4px">Valor de referência: '+money(a.reference_price_cents||0)+'</div><div style="font-size:12px;color:#f4bd58;font-weight:800;margin-top:5px">Venda: '+money(a.current_bid_cents||0)+'</div><div style="font-size:9px;color:#718096;margin-top:5px">Leilão #'+esc(a.id)+' · '+esc(date)+'</div><button type="button" class="deleteRealPurchase" data-id="'+esc(a.id)+'" style="margin-top:10px;padding:7px 11px;border:1px solid #a33b46;background:#351820;color:#ffb8be;border-radius:8px;font-size:10px;font-weight:800;cursor:pointer">Excluir compra</button></div></div>';
       }).join("");
+      list.querySelectorAll(".deleteRealPurchase").forEach(function(button){
+        button.addEventListener("click",async function(){
+          var auctionId=button.getAttribute("data-id");
+          if(!admin||!auctionId)return;
+          if(!confirm("Excluir permanentemente esta compra e todos os lances vinculados? Esta ação não pode ser desfeita."))return;
+          button.disabled=true;button.textContent="Excluindo...";
+          try{
+            var result=await sb.rpc("admin_delete_real_purchase",{p_auction_id:Number(auctionId)});
+            if(result.error)throw result.error;
+            await loadRealBuyerHistory();
+            showNotice("Compra excluída permanentemente.");
+          }catch(e){
+            console.error("Falha ao excluir compra real:",e);
+            button.disabled=false;button.textContent="Excluir compra";
+            showNotice("Não foi possível excluir a compra: "+(e.message||"erro desconhecido"));
+          }
+        });
+      });
+
     }catch(e){console.error("Falha ao carregar histórico de compradores reais:",e);list.textContent="Não foi possível carregar o histórico: "+(e.message||"erro desconhecido");}
   }
   async function loadProductQueue(){
