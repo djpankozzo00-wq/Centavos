@@ -287,6 +287,23 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
  .amount-line{flex-wrap:wrap}
 }
 
+
+/* Centraliza a tela de cadastro/login em qualquer tamanho de tela */
+#temporaryEntry{
+ position:fixed!important;inset:0!important;
+ min-height:100vh;min-height:100dvh;
+ display:flex;align-items:center;justify-content:center;
+ padding:24px 16px;overflow-y:auto;
+}
+#temporaryEntry .entry-card{
+ width:100%;max-width:430px;
+ margin:auto;
+ flex:0 0 auto;
+}
+@media(max-height:650px){
+ #temporaryEntry{align-items:flex-start;padding-top:18px;padding-bottom:18px}
+}
+
 </style>
 </head>
 <body>
