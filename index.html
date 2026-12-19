@@ -6,6 +6,9 @@
 <title>Leilão de Centavos</title>
 <style>
 *{box-sizing:border-box}
+img{ -webkit-touch-callout:none!important; -webkit-user-select:none!important; user-select:none!important; -webkit-user-drag:none!important; user-drag:none!important; pointer-events:none!important; }
+picture{ -webkit-touch-callout:none!important; -webkit-user-select:none!important; user-select:none!important; }
+
 body{margin:0;background:#0b0d12;color:#e8ecf3;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
 .w{max-width:680px;margin:0 auto;padding:0 14px 30px;position:relative}
 .h{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1d2230}
@@ -969,11 +972,11 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   }
   function init(){
   
-  // Reduz opções de salvar/baixar imagens por toque longo ou menu do navegador.
-  document.addEventListener("contextmenu",function(event){if(event.target&&event.target.closest&&event.target.closest(".p, img")){event.preventDefault();event.stopPropagation();}},true);
-  document.addEventListener("dragstart",function(event){if(event.target&&event.target.closest&&event.target.closest("img"))event.preventDefault();},true);
-  document.addEventListener("selectstart",function(event){if(event.target&&event.target.closest&&event.target.closest(".p"))event.preventDefault();},true);
-  document.querySelectorAll(".p, .p img, img").forEach(function(el){el.setAttribute("draggable","false");el.style.webkitTouchCallout="none";el.style.webkitUserSelect="none";el.style.userSelect="none";el.addEventListener("contextmenu",function(event){event.preventDefault();event.stopPropagation();});});
+  // Proteção global para imagens atuais e adicionadas dinamicamente em qualquer área do site.
+  document.addEventListener("contextmenu",function(event){if(event.target&&event.target.closest&&event.target.closest("img, picture, .origin-image")){event.preventDefault();event.stopPropagation();}},true);
+  document.addEventListener("dragstart",function(event){if(event.target&&event.target.closest&&event.target.closest("img, picture")){event.preventDefault();event.stopPropagation();}},true);
+  document.addEventListener("selectstart",function(event){if(event.target&&event.target.closest&&event.target.closest("img, picture, .origin-image")){event.preventDefault();}},true);
+  document.querySelectorAll("img, picture, .origin-image").forEach(function(el){el.setAttribute("draggable","false");el.style.webkitTouchCallout="none";el.style.webkitUserSelect="none";el.style.userSelect="none";el.addEventListener("contextmenu",function(event){event.preventDefault();event.stopPropagation();});});
   id("generateRandomProduct").addEventListener("click",generateRandomProduct);
     id("searchShopeeProduct").addEventListener("click",searchShopeeProducts);
     id("productNameSearch").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();searchShopeeProducts();}});
