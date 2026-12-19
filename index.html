@@ -780,11 +780,23 @@ img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user
       if(sessionOpenPromise)return sessionOpenPromise;
       sessionOpenPromise=(async function(){
         currentUser=session.user;
-        await loadProfile();
+        // A sessão do Supabase já é válida neste ponto: não deixe uma consulta
+        // secundária ao perfil manter o usuário preso na tela de autenticação.
         document.body.classList.add("authenticated");
         id("temporaryEntry").style.display="none";
         id("sessionStrip").style.display="flex";
+        id("sessionUser").textContent="Carregando perfil...";
         openedUserId=session.user.id;
+        try{
+          await loadProfile();
+        }catch(profileError){
+          console.error("Sessão autenticada, mas houve falha ao carregar o perfil:",profileError);
+          id("temporaryEntry").style.display="flex";
+          document.body.classList.remove("authenticated");
+          openedUserId=null;
+          showError("A senha foi aceita, mas não foi possível carregar seu perfil: "+(profileError&&profileError.message?profileError.message:"erro desconhecido")+". Tente novamente.");
+          throw profileError;
+        }
         if(admin){id("er").textContent="Conta administradora autenticada.";id("dash").style.display="block";id("gate").style.display="none";}
         try{await loadWallet();}catch(e){console.error("Falha ao carregar carteira:",e);id("er").textContent="Conta conectada. O saldo não pôde ser atualizado agora.";}
         try{await loadWonPurchases();}catch(e){console.error("Falha ao carregar compras:",e);}
