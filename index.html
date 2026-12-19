@@ -244,7 +244,7 @@ body:not(.authenticated) .w{display:none!important}
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
 <div id="currentAuctionAdmin"></div>
-<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><button class="b" id="generateRandomProduct" type="button"> Ver produto aleatório da internet</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
+<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><div style="margin:12px 0;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:10px"><label for="productNameSearch" style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px">Pesquisar produto pelo nome na Shopee</label><div style="display:flex;gap:7px"><input id="productNameSearch" type="search" placeholder="Ex.: iPhone 15, televisão Samsung..." style="flex:1;min-width:0;background:#141c2b;border:1px solid #344258;border-radius:8px;padding:10px;color:#fff"><button class="b" id="searchShopeeProduct" type="button" style="width:auto;white-space:nowrap">Pesquisar</button></div><div id="shopeeSearchResults" style="display:grid;gap:7px;margin-top:9px"></div></div><button class="b" id="generateRandomProduct" type="button">Ver produto aleatório na Shopee ou catálogo reserva</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><label for="auctionDiscount" style="display:block;font-size:11px;color:#cbd5e1;margin-top:12px">Desconto sobre o valor de referência</label><select id="auctionDiscount" style="width:100%;background:#141c2b;color:#fff;border:1px solid #344258;border-radius:8px;padding:10px"><option value="50">50% abaixo do valor</option><option value="60">60% abaixo do valor</option><option value="70">70% abaixo do valor</option><option value="80">80% abaixo do valor</option></select><div id="auctionStartingPreview" style="font-size:12px;color:#8ee8aa;margin-top:8px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
 <div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
 </div>
@@ -307,31 +307,52 @@ body:not(.authenticated) .w{display:none!important}
   var internetProductCandidate=null;
   var internetSearchTerms=["smartphone","notebook","smart tv","fone bluetooth","videogame","cafeteira","air fryer","bicicleta","tablet","caixa de som bluetooth","monitor gamer","máquina de lavar","geladeira","liquidificador","câmera digital","aspirador de pó"];
   async function searchInternetProduct(){
-    var shopeeError=null;
     try{
       var shopee=await sb.functions.invoke("shopee-product-random");
       if(shopee.error)throw shopee.error;
       var p=shopee.data;
       if(!p||!p.name||!p.image||!Number(p.price))throw new Error((p&&p.error)||"A Shopee não retornou um produto válido.");
-      return {name:p.name,image:p.image,category:p.category||"SHOPEE",price:Math.round(Number(p.price)),url:p.url||"",source:"Shopee"};
-    }catch(e){shopeeError=e;}
-    var term=internetSearchTerms[Math.floor(Math.random()*internetSearchTerms.length)];
-    var url="https://api.mercadolibre.com/sites/MLB/search?q="+encodeURIComponent(term)+"&limit=50&sort=relevance";
-    try{
-      var response=await fetch(url,{headers:{"Accept":"application/json"}});
-      if(!response.ok)throw new Error("HTTP "+response.status);
-      var data=await response.json();
-      var products=(data.results||[]).filter(function(p){return p.title&&p.thumbnail&&p.price>0;});
-      if(!products.length)throw new Error("Nenhum anúncio retornado.");
-      var p=products[Math.floor(Math.random()*products.length)];
-      var image=String(p.thumbnail||"").replace(/^http:/,"https:");
-      if(image.indexOf("http")!==0)throw new Error("Imagem inválida.");
-      return {name:p.title,image:image,category:term,price:Math.round(Number(p.price)*100),url:p.permalink||"",source:"Mercado Livre"};
-    }catch(apiError){
-      if(!Array.isArray(reserveProducts)||!reserveProducts.length)throw new Error("Shopee: "+(shopeeError.message||"indisponível")+". Mercado Livre também indisponível.");
+      return {name:p.name,image:p.image,category:p.category||"SHOPEE",price:Math.round(Number(p.price)),url:p.url||"",source:"Shopee",optionsFound:p.optionsFound};
+    }catch(e){
+      if(!Array.isArray(reserveProducts)||!reserveProducts.length)throw new Error("Shopee indisponível e catálogo reserva vazio: "+(e.message||"erro na busca"));
       var fallback=reserveProducts[Math.floor(Math.random()*reserveProducts.length)];
       return {name:fallback.name,image:fallback.img,category:fallback.cat,price:Math.round(Number(fallback.price)*100),url:"",source:"Catálogo reserva"};
     }
+  }
+  function updateStartingPreview(){
+    var el=id("auctionStartingPreview"),candidate=internetProductCandidate;
+    if(!el||!candidate)return;
+    var discount=Number(id("auctionDiscount").value)||50;
+    var start=Math.max(1,Math.round(candidate.price*(100-discount)/100));
+    el.textContent="Valor de referência: "+money(candidate.price)+" · Lance inicial: "+money(start)+" ("+discount+"% abaixo)";
+  }
+  function showInternetProduct(candidate){
+    internetProductCandidate=candidate;
+    id("internetProductImage").src=candidate.image;
+    id("internetProductName").textContent=candidate.name;
+    id("internetProductDetails").textContent="Preço de referência: "+money(candidate.price)+" · Fonte: "+candidate.source+(candidate.shop?" · Loja: "+candidate.shop:"");
+    id("internetProductPreview").style.display="block";
+    updateStartingPreview();
+  }
+  async function searchShopeeProducts(){
+    var input=id("productNameSearch"),button=id("searchShopeeProduct"),results=id("shopeeSearchResults");
+    var keyword=String(input.value||"").trim();
+    if(keyword.length<2){showNotice("Digite pelo menos 2 letras do produto.");return;}
+    button.disabled=true;button.textContent="Buscando...";results.innerHTML="<small style='color:#aab8cc'>Pesquisando na Shopee...</small>";
+    try{
+      var response=await sb.functions.invoke("shopee-product-random",{body:{keyword:keyword}});
+      if(response.error)throw response.error;
+      var products=response.data&&response.data.products;
+      if(!Array.isArray(products)||!products.length)throw new Error(response.data&&response.data.error||"Nenhum produto encontrado.");
+      results.innerHTML=products.map(function(p,i){
+        var item={name:p.name,image:p.image,category:p.category,price:Number(p.price),url:p.url||"",source:"Shopee",shop:p.shop||""};
+        return '<button type="button" data-product-index="'+i+'" style="display:flex;align-items:center;gap:9px;text-align:left;background:#141c2b;border:1px solid #344258;border-radius:9px;padding:8px;color:#fff"><img src="'+String(item.image).replace(/["<>]/g,"")+'" alt="" style="width:54px;height:54px;object-fit:contain;background:#fff;border-radius:6px"><span style="min-width:0;flex:1;font-size:11px"><b style="display:block;line-height:1.35">'+String(item.name).replace(/[<>&"]/g," ")+'</b><small style="color:#aab8cc">'+money(item.price)+' · '+String(item.shop||"Shopee").replace(/[<>&"]/g," ")+'</small></span><b style="color:#8ee8aa">Selecionar</b></button>';
+      }).join("");
+      Array.from(results.querySelectorAll("button[data-product-index]")).forEach(function(btn){
+        btn.addEventListener("click",function(){var p=products[Number(btn.getAttribute("data-product-index"))];showInternetProduct({name:p.name,image:p.image,category:p.category,price:Number(p.price),url:p.url||"",source:"Shopee",shop:p.shop||""});});
+      });
+    }catch(e){results.innerHTML='<small style="color:#ff8b7c">'+String(e.message||"Erro na pesquisa").replace(/[<>&"]/g," ")+'</small>';}
+    finally{button.disabled=false;button.textContent="Pesquisar";}
   }
   async function generateRandomProduct(){
     var btn=id("generateRandomProduct"),msg=id("productQueueMessage"),preview=id("internetProductPreview");
@@ -341,11 +362,8 @@ body:not(.authenticated) .w{display:none!important}
     preview.style.display="none";internetProductCandidate=null;
     try{
       internetProductCandidate=await searchInternetProduct();
-      id("internetProductImage").src=internetProductCandidate.image;
-      id("internetProductName").textContent=internetProductCandidate.name;
-      id("internetProductDetails").textContent="Preço de referência: "+money(internetProductCandidate.price)+" · Fonte: "+internetProductCandidate.source+(internetProductCandidate.optionsFound?" · "+internetProductCandidate.optionsFound+" opções encontradas":"");
-      preview.style.display="block";
-      msg.textContent=internetProductCandidate.source==="Shopee"?"Busca ampliada: "+(internetProductCandidate.optionsFound||"várias")+" opções encontradas em 3 categorias. Confira os dados antes de aprovar.":internetProductCandidate.source==="Mercado Livre"?"Produto encontrado no Mercado Livre. Confira os dados antes de aprovar.":"As lojas online não retornaram resultados. Exibindo uma opção do catálogo reserva.";
+      showInternetProduct(internetProductCandidate);
+      msg.textContent=internetProductCandidate.source==="Shopee"?"Produto encontrado na Shopee. Confira os dados antes de aprovar.":"Shopee indisponível: exibindo uma opção do catálogo reserva.";
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível buscar um produto.";}
     finally{btn.disabled=false;btn.textContent="Ver outro produto aleatório";}
   }
@@ -354,7 +372,8 @@ body:not(.authenticated) .w{display:none!important}
     if(!admin||!candidate)return;
     button.disabled=true;button.textContent="Adicionando...";
     try{
-      var starting=Math.max(1,Math.round(candidate.price*0.55));
+      var discount=Number(id("auctionDiscount").value)||50;
+      var starting=Math.max(1,Math.round(candidate.price*(100-discount)/100));
       var r=await sb.rpc("admin_add_approved_product",{
         p_product_name:candidate.name,
         p_product_image:candidate.image,
@@ -567,6 +586,9 @@ body:not(.authenticated) .w{display:none!important}
   }
   function init(){
     id("generateRandomProduct").addEventListener("click",generateRandomProduct);
+    id("searchShopeeProduct").addEventListener("click",searchShopeeProducts);
+    id("productNameSearch").addEventListener("keydown",function(event){if(event.key==="Enter"){event.preventDefault();searchShopeeProducts();}});
+    id("auctionDiscount").addEventListener("change",updateStartingPreview);
     id("approveInternetProduct").addEventListener("click",approveInternetProduct);
     id("rejectInternetProduct").addEventListener("click",rejectInternetProduct);
     var elements=document.querySelectorAll(".a.big");
