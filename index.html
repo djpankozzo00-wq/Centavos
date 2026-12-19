@@ -306,6 +306,14 @@ body:not(.authenticated) .w{display:none!important}
   var internetProductCandidate=null;
   var internetSearchTerms=["smartphone","notebook","smart tv","fone bluetooth","videogame","cafeteira","air fryer","bicicleta","tablet","caixa de som bluetooth","monitor gamer","máquina de lavar","geladeira","liquidificador","câmera digital","aspirador de pó"];
   async function searchInternetProduct(){
+    var shopeeError=null;
+    try{
+      var shopee=await sb.functions.invoke("shopee-product-random");
+      if(shopee.error)throw shopee.error;
+      var p=shopee.data;
+      if(!p||!p.name||!p.image||!Number(p.price))throw new Error((p&&p.error)||"A Shopee não retornou um produto válido.");
+      return {name:p.name,image:p.image,category:p.category||"SHOPEE",price:Math.round(Number(p.price)),url:p.url||"",source:"Shopee"};
+    }catch(e){shopeeError=e;}
     var term=internetSearchTerms[Math.floor(Math.random()*internetSearchTerms.length)];
     var url="https://api.mercadolibre.com/sites/MLB/search?q="+encodeURIComponent(term)+"&limit=50&sort=relevance";
     try{
@@ -319,7 +327,7 @@ body:not(.authenticated) .w{display:none!important}
       if(image.indexOf("http")!==0)throw new Error("Imagem inválida.");
       return {name:p.title,image:image,category:term,price:Math.round(Number(p.price)*100),url:p.permalink||"",source:"Mercado Livre"};
     }catch(apiError){
-      if(!Array.isArray(reserveProducts)||!reserveProducts.length)throw new Error("A busca online está indisponível e o catálogo reserva está vazio.");
+      if(!Array.isArray(reserveProducts)||!reserveProducts.length)throw new Error("Shopee: "+(shopeeError.message||"indisponível")+". Mercado Livre também indisponível.");
       var fallback=reserveProducts[Math.floor(Math.random()*reserveProducts.length)];
       return {name:fallback.name,image:fallback.img,category:fallback.cat,price:Math.round(Number(fallback.price)*100),url:"",source:"Catálogo reserva"};
     }
@@ -328,7 +336,7 @@ body:not(.authenticated) .w{display:none!important}
     var btn=id("generateRandomProduct"),msg=id("productQueueMessage"),preview=id("internetProductPreview");
     if(!admin){showNotice("Acesso restrito ao administrador.");return;}
     btn.disabled=true;btn.textContent="Procurando produto...";
-    msg.style.color="#aab8cc";msg.textContent="Buscando um produto aleatório no Mercado Livre...";
+    msg.style.color="#aab8cc";msg.textContent="Buscando um produto aleatório na Shopee...";
     preview.style.display="none";internetProductCandidate=null;
     try{
       internetProductCandidate=await searchInternetProduct();
