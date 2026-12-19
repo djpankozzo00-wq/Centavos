@@ -636,6 +636,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     id("productQueueMessage").style.color="#aab8cc";
     id("productQueueMessage").textContent="Produto recusado. Clique em Ver outro produto aleatório para buscar novamente.";
   }
+  var adminPendingAuction=null;
   var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   function updateBalanceDisplay(){id("sal").textContent=money(balance);}
   function render(c){
@@ -666,7 +667,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     id("tr").textContent=money(revenue);id("tc").textContent=money(cost);
     var margin=revenue-cost,el=id("tm");el.textContent=(margin<0?"-":"+")+money(Math.abs(margin));el.className=margin<0?"r":"g";
     id("rows").innerHTML=cards.map(function(c,i){var pct=Math.min(100,c.bids*100/(costs[i]||1));return '<div class="rw"><div class="t"><span>'+c.element.querySelector(".n").textContent+'</span><b>'+money(c.bids*100)+'</b></div><div class="bar"><i class="'+(pct<60?"b":pct<100?"w":"")+'" style="width:'+pct+'%"></i></div><div class="mt"><span>'+c.bids+' lances</span><span>'+pct.toFixed(0)+'% do custo</span></div><div style="margin-top:9px"><label style="font-size:10px;color:#aab8cc">Lance final (R$)</label><div style="display:flex;gap:6px;margin-top:5px"><input id="final'+i+'" type="text" inputmode="decimal" value="'+(c.finalBid>0?(c.finalBid/100).toFixed(2):"") +'" placeholder="Ex.: 150,00" style="flex:1;min-width:0;background:#0b1220;border:1px solid #344258;border-radius:7px;padding:8px;color:white"><button onclick="window.saveFinalBid('+i+')" style="background:#ff5b3b;color:white;border:0;border-radius:7px;padding:0 12px">Salvar</button></div></div></div>';}).join("");
-    var active=cards[0],box=id("currentAuctionAdmin");
+    var active=adminPendingAuction||cards[0],box=id("currentAuctionAdmin");
     if(box&&active&&active.auctionId){
       var safeName=String(active.name.textContent||"Produto").replace(/[<>&"]/g," ");
       var safeImage=String(active.image.src||"").replace(/["<>]/g,"");
@@ -723,6 +724,32 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   async function loadWallet(){if(!currentUser)return;const r=await sb.from("wallets").select("balance_cents").eq("user_id",currentUser.id).single();if(r.error)throw r.error;balance=Number(r.data.balance_cents)||0;updateBalanceDisplay();}
   async function loadProfile(){if(!currentUser)throw new Error("Sessão não identificada. Entre novamente.");const r=await sb.from("profiles").select("id,username,display_name,role").eq("id",currentUser.id).single();if(r.error)throw new Error("Não foi possível carregar seu perfil: "+r.error.message);if(!r.data)throw new Error("Seu perfil não foi encontrado. Entre em contato com o suporte.");currentProfile=r.data;currentUsername=r.data.username||"";admin=r.data.role==="admin";id("sessionUser").textContent=(r.data.display_name||r.data.username||"Usuário")+" (@"+(r.data.username||"")+")";}
   async function loadBids(c){if(!c.auctionId)return;const results=await Promise.all([sb.from("bids").select("id,user_id,bidder_name,amount_cents,created_at,is_automatic,profiles(display_name,username)").eq("auction_id",c.auctionId).order("created_at",{ascending:false}).limit(500),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId),sb.from("bids").select("user_id,bidder_name").eq("auction_id",c.auctionId),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId).eq("user_id",currentUser.id),sb.from("bids").select("id",{count:"exact",head:true}).eq("auction_id",c.auctionId).not("user_id","is",null).eq("is_automatic",false),sb.from("bids").select("id,user_id,amount_cents,created_at,profiles(display_name,username)").eq("auction_id",c.auctionId).not("user_id","is",null).eq("is_automatic",false).order("amount_cents",{ascending:false}).order("created_at",{ascending:false}).limit(1).maybeSingle()]);for(const q of results)if(q.error)throw q.error;const rows=results[0].data;c.bids=results[1].count||0;c.realBidCount=results[4].count||0;c.leadingBid=results[5].data||null;c.realBidders=[];const bidderMap=new Map();rows.forEach(function(b){if(b.user_id&&!b.is_automatic&&!bidderMap.has(b.user_id)){bidderMap.set(b.user_id,{id:b.user_id,name:(b.profiles&&(b.profiles.display_name||b.profiles.username))||b.bidder_name||"Participante",username:b.profiles&&b.profiles.username||""});}});c.realBidders=Array.from(bidderMap.values());const people=new Set(results[2].data.map(x=>x.user_id||("auto:"+x.bidder_name)));c.participants=people.size;if(id("peopleCount"))id("peopleCount").textContent=c.participants;if(id("me"))id("me").textContent="seus: "+(results[3].count||0);if(c.count)c.count.textContent=c.bids;if(c.feed)c.feed.innerHTML=rows.slice(0,5).map(x=>"<b>"+(x.user_id===currentUser.id?"Você":(x.profiles?.display_name||x.bidder_name||"Participante"))+"</b> deu um lance em "+money(x.amount_cents)).join("<br>");if(admin)dashboard();}
+  async function loadPendingSaleForAdmin(){
+    if(!admin){adminPendingAuction=null;return;}
+    var auctionResult=await sb.from("auctions").select("id,product_name,product_image,current_bid_cents,ends_at,status,winner_id").eq("status","finished").is("winner_id",null).lte("ends_at",new Date().toISOString()).order("ends_at",{ascending:false}).limit(1).maybeSingle();
+    if(auctionResult.error)throw auctionResult.error;
+    if(!auctionResult.data){adminPendingAuction=null;dashboard();return;}
+    var auction=auctionResult.data;
+    var bidsResult=await sb.from("bids").select("id,user_id,bidder_name,amount_cents,created_at,is_automatic,profiles(display_name,username)").eq("auction_id",auction.id).not("user_id","is",null).eq("is_automatic",false).order("amount_cents",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+    if(bidsResult.error)throw bidsResult.error;
+    var users=new Map();
+    (bidsResult.data||[]).forEach(function(b){
+      if(!b.user_id||users.has(b.user_id))return;
+      users.set(b.user_id,{id:b.user_id,name:(b.profiles&&(b.profiles.display_name||b.profiles.username))||b.bidder_name||"Participante",username:b.profiles&&b.profiles.username||""});
+    });
+    var lead=(bidsResult.data||[])[0]||null;
+    adminPendingAuction={
+      auctionId:auction.id,
+      name:{textContent:auction.product_name||"Produto"},
+      image:{src:auction.product_image||""},
+      value:Number(auction.current_bid_cents)||0,
+      active:false,
+      leadingBid:lead?{amount_cents:lead.amount_cents,profiles:lead.profiles}:null,
+      realBidCount:(bidsResult.data||[]).length,
+      realBidders:Array.from(users.values())
+    };
+    dashboard();
+  }
   async function loadAuction(c){
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
@@ -754,6 +781,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     c.button.disabled=!c.active;c.button.textContent=c.active?"Dar lance · paga R$ 1,00 e aumenta R$ 0,01":"Tempo encerrado";
     c.banner.className=c.active?"bn":"bn on";c.banner.textContent=c.active?"":"Leilão encerrado";
     render(c);await loadBids(c);
+    if(admin){try{await loadPendingSaleForAdmin();}catch(adminSaleError){console.error("Falha ao carregar leilão encerrado para venda manual:",adminSaleError);}}
     if(!c.active)finish(c,true);
   }
   async function refreshCloud(c){try{await loadAuction(c);await loadWallet();}catch(e){console.error(e);}}
