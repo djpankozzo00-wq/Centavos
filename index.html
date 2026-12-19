@@ -397,15 +397,15 @@ body:not(.authenticated) .w{display:none!important}
   }
   var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   var reserveProducts=[
-    {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://assets.nintendo.com/image/upload/f_auto/q_auto/dpr_1.5/c_scale,w_1200/ncom/en_US/switch/site-design/oled-model/gallery/white/1",price:1890},
-    {name:"Apple iPad 10ª geração 64GB",cat:"TABLETS · APPLE",img:"https://www.apple.com/v/ipad-10.9/d/images/overview/hero/hero__ecv973e6x9me_large.jpg",price:2290},
-    {name:"Samsung Galaxy Buds3",cat:"ÁUDIO · SAMSUNG",img:"https://i5.walmartimages.com/seo/Samsung-Built-in-Microphone-Wireless-Galaxy-Buds-3-White_2031a13f-4bce-4a98-bd79-344fde439dd3.dd61c83c79d73f87776fcf7b4303950a.jpeg",price:699},
-    {name:"Câmera Canon EOS R50",cat:"FOTOGRAFIA · CANON",img:"https://www.canon-europe.com/media/eos-r50-bk-front-rf-s18-45mm-f4-5-6-3-is-stm_tcm14-2400104.png",price:4590},
-    {name:"Xiaomi Redmi Note 13 256GB",cat:"CELULARES · XIAOMI",img:"https://i01.appmifile.com/webfile/globalimg/products/pc/redmi-note-13/specs-header.png",price:1290},
-    {name:"Echo Dot 5ª geração",cat:"CASA INTELIGENTE · AMAZON",img:"https://m.media-amazon.com/images/I/714Rq4k05UL._AC_SL1000_.jpg",price:429},
-    {name:"Controle Xbox sem fio",cat:"GAMES · MICROSOFT",img:"https://compass-ssl.xbox.com/assets/2d/0e/2d0e2a2b-2c4a-4d3e-9c88-4f1a1e5a0c2b.jpg?n=Accessories-Hub_Content-Placement-0_2_558x498.jpg",price:399},
-    {name:"Monitor LG UltraWide 29”",cat:"INFORMÁTICA · LG",img:"https://www.lg.com/content/dam/channel/wcms/br/images/monitores/29wq600-w_awz_essp_br_c/gallery/large01.jpg",price:1099},
-    {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://m.media-amazon.com/images/I/61Iz2yy2CKL._AC_SL1000_.jpg",price:799}
+    {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=1000&auto=format&fit=crop&q=85",price:1890},
+    {name:"Apple iPad 10ª geração 64GB",cat:"TABLETS · APPLE",img:"https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=1000&auto=format&fit=crop&q=85",price:2290},
+    {name:"Samsung Galaxy Buds3",cat:"ÁUDIO · SAMSUNG",img:"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=1000&auto=format&fit=crop&q=85",price:699},
+    {name:"Câmera Canon EOS R50",cat:"FOTOGRAFIA · CANON",img:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1000&auto=format&fit=crop&q=85",price:4590},
+    {name:"Xiaomi Redmi Note 13 256GB",cat:"CELULARES · XIAOMI",img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1000&auto=format&fit=crop&q=85",price:1290},
+    {name:"Echo Dot 5ª geração",cat:"CASA INTELIGENTE · AMAZON",img:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=1000&auto=format&fit=crop&q=85",price:429},
+    {name:"Controle Xbox sem fio",cat:"GAMES · MICROSOFT",img:"https://images.unsplash.com/photo-1592840496694-26d035b52b48?w=1000&auto=format&fit=crop&q=85",price:399},
+    {name:"Monitor LG UltraWide 29”",cat:"INFORMÁTICA · LG",img:"https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=1000&auto=format&fit=crop&q=85",price:1099},
+    {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=1000&auto=format&fit=crop&q=85",price:799}
   ];
   var reserveIndex=0;try{reserveIndex=parseInt(localStorage.getItem("centavo_reserve_index"),10)||0;}catch(e){}
   function updateBalanceDisplay(){id("sal").textContent=money(balance);}
