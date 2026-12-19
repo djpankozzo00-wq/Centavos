@@ -308,6 +308,9 @@ h1{margin:30px 0 10px;font-size:clamp(27px,5.2vw,39px);line-height:1.12;letter-s
 /* Impede menu de salvar/arrastar imagens, especialmente a foto do leilão */
 img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important;user-drag:none!important;pointer-events:auto}
 
+
+/* Depois da autenticação, oculta a tela de entrada mesmo com as regras !important do layout. */
+body.authenticated #temporaryEntry{display:none!important;visibility:hidden!important;pointer-events:none!important}
 /* NOVA EXPERIÊNCIA DE LOGIN E CADASTRO */
 #temporaryEntry{position:fixed!important;inset:0!important;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px 16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,rgba(48,76,119,.62),transparent 48%),linear-gradient(145deg,#080e19 0%,#0b1423 55%,#080d16 100%);backdrop-filter:blur(14px)}
 #temporaryEntry .entry-card{width:min(100%,440px);margin:auto;padding:clamp(22px,5vw,34px);background:linear-gradient(155deg,rgba(26,41,63,.98),rgba(13,22,36,.99));border:1px solid rgba(244,189,88,.25);border-radius:25px;box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05)}
