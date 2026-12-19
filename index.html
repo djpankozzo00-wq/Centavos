@@ -170,7 +170,7 @@ h1 em{color:#ff7958}
 body:not(.authenticated) .w{display:none!important}
 
 #currentAuctionAdmin{margin:12px 0;padding:13px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px}#currentAuctionAdmin .currentAdminHead{display:flex;gap:12px;align-items:center}#currentAuctionAdmin img{width:88px;height:78px;object-fit:contain;background:#fff;border-radius:8px;padding:4px}#currentAuctionAdmin .currentAdminInfo{min-width:0;flex:1}#currentAuctionAdmin .currentAdminInfo b{display:block;color:#fff;font-size:12px;line-height:1.4}#currentAuctionAdmin .currentAdminInfo small{display:block;color:#aab8cc;font-size:10px;margin-top:5px}#markAuctionSold{width:100%;margin-top:11px;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:none}#productQueueList .queueItem{align-items:center}#productQueueList .queueThumb{width:54px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;flex:none}#productQueueList .queueText{min-width:0;flex:1}#productQueueList .queueText strong{display:block;font-size:11px;line-height:1.35;color:#fff}#productQueueList .queueDelete{flex:none;background:#7f1d1d;color:#fff;border:1px solid #b91c1c;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:700}#productQueueList .queueDelete:disabled{opacity:.55}
-</style>
+\n.origin-notice{display:flex;gap:12px;align-items:flex-start;margin:14px 0 20px;padding:15px;background:linear-gradient(145deg,rgba(29,43,63,.96),rgba(17,25,39,.98));border:1px solid rgba(148,163,184,.24);border-left:3px solid #ff9a63;border-radius:13px;box-shadow:0 10px 26px rgba(0,0,0,.16)}.origin-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:rgba(255,154,99,.12);border-radius:10px;font-size:19px}.origin-notice strong{display:block;color:#fff;font-size:12px;letter-spacing:.2px;margin:1px 0 7px}.origin-notice p{color:#aebbd0;font-size:11px;line-height:1.65;margin:0 0 6px}.origin-notice p:last-child{margin-bottom:0}\n</style>
 </head>
 <body>
 
@@ -193,7 +193,7 @@ body:not(.authenticated) .w{display:none!important}
 
 <div id="sessionStrip"><span>Conectado como <b id="sessionUser"></b></span><button type="button" id="sessionExit">Sair</button></div>
 <h1>Produtos reais. <em>Disputas emocionantes.</em></h1>
-<p style="font-size:10px;color:#7f899b;margin:5px 0 12px">O leilão pode incluir lances automáticos simulados, exibidos pelo nome do participante.</p>
+<p style="font-size:10px;color:#7f899b;margin:5px 0 12px">O leilão pode incluir lances automáticos simulados, exibidos pelo nome do participante.</p>\n<div class="origin-notice"><div class="origin-icon">📦</div><div><strong>Sobre a procedência dos produtos</strong><p>Os itens disponibilizados em nossos leilões podem ser provenientes de ocorrências logísticas e processos de logística reversa, como entregas não concluídas por endereço não localizado, destinatário ausente, encomendas não retiradas, devoluções ou mercadorias com ocorrência durante o transporte.</p><p>A disponibilidade, a procedência específica e as condições de cada item podem variar. Consulte sempre as informações e imagens apresentadas no anúncio antes de participar do leilão.</p></div></div>
 
 
 <div class="balance-buy">
@@ -245,7 +245,7 @@ body:not(.authenticated) .w{display:none!important}
 <div class="tot"><div><span>Arrecadado</span><b id="tr">0</b></div><div><span>Custo</span><b class="r" id="tc">0</b></div><div><span>Margem</span><b id="tm">0</b></div></div>
 <div id="rows"></div>
 <div id="currentAuctionAdmin"></div>
-<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><div style="margin:12px 0;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:10px"><label for="productNameSearch" style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px">Pesquisar produto pelo nome na Shopee</label><div style="display:flex;gap:7px"><input id="productNameSearch" type="search" placeholder="Ex.: iPhone 15, televisão Samsung..." style="flex:1;min-width:0;background:#141c2b;border:1px solid #344258;border-radius:8px;padding:10px;color:#fff"><button class="b" id="searchShopeeProduct" type="button" style="width:auto;white-space:nowrap">Pesquisar</button></div><div id="shopeeSearchResults" style="display:grid;gap:7px;margin-top:9px"></div></div><button class="b" id="generateRandomProduct" type="button">Ver produto aleatório na Shopee ou catálogo reserva</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><label for="auctionDiscount" style="display:block;font-size:11px;color:#cbd5e1;margin-top:12px">Desconto sobre o valor de referência</label><select id="auctionDiscount" style="width:100%;background:#141c2b;color:#fff;border:1px solid #344258;border-radius:8px;padding:10px"><option value="50">50% abaixo do valor</option><option value="60">60% abaixo do valor</option><option value="70">70% abaixo do valor</option><option value="80">80% abaixo do valor</option></select><div id="auctionStartingPreview" style="font-size:12px;color:#8ee8aa;margin-top:8px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
+<div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><div style="margin:12px 0;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:10px"><label for="productNameSearch" style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px">Pesquisar produto pelo nome na Shopee</label><div style="display:flex;gap:7px"><input id="productNameSearch" type="search" placeholder="Ex.: iPhone 15, televisão Samsung..." style="flex:1;min-width:0;background:#141c2b;border:1px solid #344258;border-radius:8px;padding:10px;color:#fff"><button class="b" id="searchShopeeProduct" type="button" style="width:auto;white-space:nowrap">Pesquisar</button></div><div id="shopeeSearchResults" style="display:grid;gap:7px;margin-top:9px"></div></div><button class="b" id="generateRandomProduct" type="button">Ver produto aleatório na Shopee</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><label for="auctionDiscount" style="display:block;font-size:11px;color:#cbd5e1;margin-top:12px">Desconto sobre o valor de referência</label><select id="auctionDiscount" style="width:100%;background:#141c2b;color:#fff;border:1px solid #344258;border-radius:8px;padding:10px"><option value="50">50% abaixo do valor</option><option value="60">60% abaixo do valor</option><option value="70">70% abaixo do valor</option><option value="80">80% abaixo do valor</option></select><div id="auctionStartingPreview" style="font-size:12px;color:#8ee8aa;margin-top:8px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
 <div class="admin-credit"><h3>Adicionar saldo manualmente</h3><p>Informe o nome de usuário e o valor. Você pode adicionar saldo a qualquer usuário, inclusive à sua própria conta.</p><label for="creditUser">Nome de usuário</label><input id="creditUser" maxlength="20" placeholder="Ex.: usuario123"><label for="creditAmount">Valor em reais (R$)</label><input id="creditAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="Ex.: 50,00"><button class="b" id="grantCredit" type="button">Adicionar saldo</button><div id="creditMessage" style="font-size:11px;margin-top:9px"></div><small>Os créditos são registrados no banco de dados e ficam vinculados à conta do usuário em todos os aparelhos.</small></div>
 </div>
 </div>
@@ -315,9 +315,7 @@ body:not(.authenticated) .w{display:none!important}
       if(!p||!p.name||!p.image||!Number(p.price))throw new Error((p&&p.error)||"A Shopee não retornou um produto válido.");
       return {name:p.name,image:p.image,category:p.category||"SHOPEE",price:Math.round(Number(p.price)),url:p.url||"",source:"Shopee",optionsFound:p.optionsFound};
     }catch(e){
-      if(!Array.isArray(reserveProducts)||!reserveProducts.length)throw new Error("Shopee indisponível e catálogo reserva vazio: "+(e.message||"erro na busca"));
-      var fallback=reserveProducts[Math.floor(Math.random()*reserveProducts.length)];
-      return {name:fallback.name,image:fallback.img,category:fallback.cat,price:Math.round(Number(fallback.price)*100),url:"",source:"Catálogo reserva"};
+      throw new Error("Não foi possível consultar a Shopee neste momento. Nenhum produto de catálogo alternativo será exibido. Tente novamente em alguns instantes. "+(e.message||""));
     }
   }
   function updateStartingPreview(){
@@ -364,7 +362,7 @@ body:not(.authenticated) .w{display:none!important}
     try{
       internetProductCandidate=await searchInternetProduct();
       showInternetProduct(internetProductCandidate);
-      msg.textContent=internetProductCandidate.source==="Shopee"?"Produto encontrado na Shopee. Confira os dados antes de aprovar.":"Shopee indisponível: exibindo uma opção do catálogo reserva.";
+      msg.textContent="Produto encontrado na Shopee. Confira os dados antes de aprovar.";
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível buscar um produto.";}
     finally{btn.disabled=false;btn.textContent="Ver outro produto aleatório";}
   }
@@ -397,18 +395,6 @@ body:not(.authenticated) .w{display:none!important}
     id("productQueueMessage").textContent="Produto recusado. Clique em Ver outro produto aleatório para buscar novamente.";
   }
   var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
-  var reserveProducts=[
-    {name:"Nintendo Switch OLED 64GB",cat:"GAMES · NINTENDO",img:"https://montesanpatricio.com/uploads/Montepio-San-Patricio/18.webp",price:1890},
-    {name:"Apple iPad 10ª geração 64GB",cat:"TABLETS · APPLE",img:"https://arigato-ipod.com/news-image/241213aprholidaysale1.webp",price:2290},
-    {name:"Samsung Galaxy Buds3",cat:"ÁUDIO · SAMSUNG",img:"https://image.coolblue.nl/500x500/products/2075704",price:699},
-    {name:"Câmera Canon EOS R50",cat:"FOTOGRAFIA · CANON",img:"https://thecamerastore.com/cdn/shop/products/Canon-EOS-R50_800x.jpg?v=1764305174",price:4590},
-    {name:"Xiaomi Redmi Note 13 256GB",cat:"CELULARES · XIAOMI",img:"https://zoommer.ge/_next/image?q=100&url=https%3A%2F%2Fs3.zoommer.ge%2Fsite%2F6bbf7851-da7e-472e-8fb8-1f3ab65d9f2f_Thumb.jpeg&w=640",price:1290},
-    {name:"Echo Dot 5ª geração",cat:"CASA INTELIGENTE · AMAZON",img:"https://rptech.qa/cdn/shop/files/GUEST_b691e23e-cd5c-4e5e-a01a-b1d5124e65c6_2048x.webp?v=1725037090",price:429},
-    {name:"Controle Xbox sem fio",cat:"GAMES · MICROSOFT",img:"https://www.euronics.it/dw/image/v2/BFPN_PRD/on/demandware.static/-/Sites-catalog_euronics_master/default/dwd1eae8f4/hi-res/222013185.jpg?q=90&strip=false&sw=1000",price:399},
-    {name:"Monitor LG UltraWide 29”",cat:"INFORMÁTICA · LG",img:"https://www.bigw.com.au/medias/sys_master/images/images/h7e/h1f/121031276986398.jpg",price:1099},
-    {name:"Kindle Paperwhite 16GB",cat:"LEITURA · AMAZON",img:"https://unaluka.com/cdn/shop/files/resizedImg_1000x1000_1_daf43c1a-cd85-4725-88ab-c8781a78709b_2048x.jpg?v=1745418719",price:799}
-  ];
-  var reserveIndex=0;try{reserveIndex=parseInt(localStorage.getItem("centavo_reserve_index"),10)||0;}catch(e){}
   function updateBalanceDisplay(){id("sal").textContent=money(balance);}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
@@ -425,17 +411,6 @@ body:not(.authenticated) .w{display:none!important}
     try{const result=await sb.rpc("place_bid",{p_auction_id:c.auctionId});if(result.error)throw result.error;await Promise.all([loadAuction(c),loadBids(c),loadWallet()]);}
     catch(err){showNotice(err.message||"Não foi possível registrar o lance.");}
     finally{c.button.disabled=!c.active;}
-  }
-  function replaceSoldProduct(c){
-    if(!reserveProducts.length)return;
-    var productIndex=reserveIndex%reserveProducts.length,p=reserveProducts[productIndex];reserveIndex++;
-    setProductImage(c.image,p.img,p.name,p.cat);c.name.textContent=p.name;c.category.textContent=p.cat;
-    c.value=p.price;c.bids=0;c.time=seconds;c.last=null;c.finalBid=0;c.active=true;activeBots={};mine=0;if(id("me"))id("me").textContent="seus: 0";if(id("peopleCount"))id("peopleCount").textContent="0";
-    c.button.disabled=false;c.button.textContent=c.originalButton;c.banner.className="bn";c.banner.textContent="";
-    if(c.count)c.count.textContent="0";
-    if(c.feed)c.feed.innerHTML="";
-    try{localStorage.removeItem("centavo_final_"+c.index);localStorage.setItem("centavo_product_slot_"+c.index,String(productIndex));localStorage.setItem("centavo_reserve_index",String(reserveIndex));}catch(e){}
-    render(c);
   }
   function finish(c,finalReached){
     if(c.advancing||!c.auctionId)return;
@@ -601,7 +576,6 @@ body:not(.authenticated) .w{display:none!important}
     }
     if(!cards.length)throw new Error("Nenhum produto foi encontrado.");
     cards.forEach(function(c){setProductImage(c.image,c.image.getAttribute("src"),c.name.textContent,c.category.textContent);});
-    cards.forEach(function(c){try{var savedProduct=parseInt(localStorage.getItem("centavo_product_slot_"+c.index),10);if(isFinite(savedProduct)&&reserveProducts[savedProduct]){var p=reserveProducts[savedProduct];setProductImage(c.image,p.img,p.name,p.cat);c.name.textContent=p.name;c.category.textContent=p.cat;c.value=p.price;c.bids=0;c.finalBid=0;if(c.count)c.count.textContent="0";}}catch(e){}});
     cards.forEach(function(c){c.bids=0;c.time=seconds;if(c.count)c.count.textContent="0";if(c.feed)c.feed.textContent="";render(c);c.button.addEventListener("click",function(){if(!currentUser){showNotice("Entre na sua conta para dar um lance.");return;}bid(c);});});
     setInterval(function(){cards.forEach(function(c){if(!c.active||!c.endsAt)return;c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));if(c.time<=0){finish(c,true);}else render(c);});},1000);
     
