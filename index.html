@@ -329,7 +329,7 @@ body:not(.authenticated) .w{display:none!important}
   }
   function showInternetProduct(candidate){
     internetProductCandidate=candidate;
-    id("internetProductImage").src=candidate.image;
+    setProductImage(id("internetProductImage"),candidate.image,candidate.name,candidate.category);
     id("internetProductName").textContent=candidate.name;
     id("internetProductDetails").textContent="Preço de referência: "+money(candidate.price)+" · Fonte: "+candidate.source+(candidate.shop?" · Loja: "+candidate.shop:"");
     id("internetProductPreview").style.display="block";
