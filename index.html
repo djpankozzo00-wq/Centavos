@@ -322,39 +322,40 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
 .entry-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin-bottom:22px;background:#0a1321;border:1px solid #2a3a52;border-radius:12px}.entry-tabs button{border:0;border-radius:9px;padding:11px 8px;background:transparent;color:#9eacc1;font:700 12px inherit;cursor:pointer}.entry-tabs button.active{background:linear-gradient(135deg,#f4bd58,#e9a34b);color:#172033;box-shadow:0 4px 13px #0003}.entry-field{margin:0 0 17px}.entry-field[hidden]{display:none!important}.entry-field label{display:block;font-size:12px;font-weight:750;color:#e1e8f2;margin:0 0 8px}.entry-field input{display:block;width:100%;height:49px;padding:0 14px;background:#091321;border:1px solid #354760;border-radius:11px;color:#fff;font:14px inherit;outline:none;transition:border-color .18s,box-shadow .18s}.entry-field input::placeholder{color:#6f7e94}.entry-field input:focus{border-color:#f4bd58;box-shadow:0 0 0 3px #f4bd581c}.entry-field small{display:block;color:#8292aa;font-size:10px;line-height:1.5;margin-top:6px}#entryError{min-height:0;margin:0;color:#ff9b91;font-size:12px;line-height:1.55}#entryError:not(:empty){padding:10px 12px;margin:0 0 13px;border:1px solid #9f413c66;border-radius:9px;background:#7f1d1d22}
 .entry-submit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:51px;padding:0 17px;border:0;border-radius:12px;background:linear-gradient(110deg,#ff815d,#e94c35);color:#fff;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 9px 22px #e94c3530;transition:filter .15s,transform .15s}.entry-submit:hover{filter:brightness(1.07)}.entry-submit:active{transform:scale(.99)}.entry-submit:disabled{opacity:.65;cursor:wait;box-shadow:none}.entry-submit span:last-child{font-size:21px}.entry-security{display:flex;align-items:flex-start;gap:8px;margin-top:19px;padding-top:16px;border-top:1px solid #ffffff14;color:#8292aa;font-size:10px;line-height:1.55}.entry-security span{font-size:13px}
 @media(max-height:700px){#temporaryEntry{align-items:flex-start}.entry-brand{margin-bottom:20px}#temporaryEntry .entry-card{padding:21px}.entry-field{margin-bottom:12px}}
+
+/* Restaura o visual simples da tela de acesso anterior */
+#temporaryEntry{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at top,#202b43,#080b12 75%);overflow-y:auto}
+#temporaryEntry .entry-card{width:min(100%,390px);padding:25px;background:#141c2b;border:1px solid rgba(148,163,184,.24);border-radius:18px;box-shadow:0 24px 70px #0009}
+#temporaryEntry h2{margin:0 0 7px;font-size:23px;color:#fff}
+#temporaryEntry p{font-size:12px;line-height:1.6;color:#a0acc0;margin:0 0 18px}
+#temporaryEntry label{display:block;font-size:11px;color:#cbd5e1;margin:12px 0 6px}
+#temporaryEntry input{width:100%;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:9px;color:#fff;font-size:15px;box-sizing:border-box}
+#temporaryEntry #entryError{min-height:17px;color:#ff8b7c;font-size:11px;margin-top:9px}
+#temporaryEntry #tabSignup{font-size:12px}
+@media(max-height:650px){#temporaryEntry{align-items:flex-start;padding-top:18px;padding-bottom:18px}}
 </style>
 </head>
 <body>
 
 <div id="temporaryEntry" aria-label="Acesso ao Leilão de Centavos">
   <section class="entry-card">
-    <div class="entry-brand"><span class="entry-brand-mark">LC</span><span>LEILÃO DE <b>CENTAVOS</b></span></div>
-    <div class="entry-eyebrow">ÁREA DO PARTICIPANTE</div>
-    <h2 id="entryTitle">Bem-vindo de volta</h2>
-    <p id="entryDescription">Entre com seus dados para acompanhar os leilões e seus lances.</p>
-    <div class="entry-tabs" role="group" aria-label="Tipo de acesso">
-      <button type="button" id="tabSignin" class="active" aria-pressed="true">Entrar</button>
-      <button type="button" id="tabSignup" aria-pressed="false">Criar conta</button>
-    </div>
+    <div style="font-size:10px;letter-spacing:2px;color:#ff9a7f;font-weight:800;margin-bottom:12px">LEILÃO DE CENTAVOS</div>
+    <h2 id="entryTitle">Entre na sua conta</h2>
+    <p id="entryDescription">Informe seu usuário e sua senha cadastrados.</p>
     <form id="temporaryForm" novalidate>
-      <div class="entry-field">
-        <label for="entryUser">Nome de usuário</label>
-        <input id="entryUser" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Digite seu usuário">
-        <small>De 3 a 24 letras, números ou underline.</small>
-      </div>
-      <div class="entry-field" id="phoneField" hidden>
-        <label for="entryPhone">WhatsApp com DDD</label>
+      <label for="entryUser">Nome de usuário</label>
+      <input id="entryUser" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required placeholder="Digite seu nome de usuário">
+      <div id="phoneField" style="display:none">
+        <label for="entryPhone">WhatsApp para contato</label>
         <input id="entryPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(DDD) 99999-9999">
       </div>
-      <div class="entry-field">
-        <label for="entryPassword">Senha</label>
-        <input id="entryPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Digite sua senha">
-        <small>Mínimo de 8 caracteres.</small>
-      </div>
+      <label for="entryPassword">Senha</label>
+      <input id="entryPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="Digite sua senha">
       <div id="entryError" role="alert" aria-live="polite"></div>
-      <button class="entry-submit" id="authSubmit" type="submit"><span id="authSubmitText">Entrar na minha conta</span><span aria-hidden="true">→</span></button>
+      <button class="b" id="authSubmit" type="submit" style="width:100%;margin-top:18px"><span id="authSubmitText">Entrar</span></button>
+      <button id="tabSignin" type="button" style="display:none" aria-pressed="true">Entrar</button>
+      <button id="tabSignup" type="button" style="width:100%;margin-top:9px;background:transparent;border:1px solid #43516a;color:#dce5f4;border-radius:9px;padding:11px">Ainda não tenho conta — criar</button>
     </form>
-    <div class="entry-security"><span>🔒</span> Seus dados são protegidos e sua sessão pode ficar salva neste dispositivo.</div>
   </section>
 </div>
 
@@ -790,7 +791,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
       entryError.textContent="";
     }
     tabSignin.addEventListener("click",function(){setMode("signin");});
-    tabSignup.addEventListener("click",function(){setMode("signup");});
+    tabSignup.addEventListener("click",function(){setMode(authMode==="signup"?"signin":"signup");});
     function showError(message){entryError.textContent=message||"Não foi possível concluir. Tente novamente.";}
     async function enterSession(session){
       if(!session||!session.user)throw new Error("A autenticação não retornou uma sessão válida.");
