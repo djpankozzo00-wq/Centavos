@@ -398,6 +398,17 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
 <div class="fd"></div>
 </div>
 </div>
+<div id="soldAnnouncement" role="status" aria-live="polite" style="display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,14,.88);backdrop-filter:blur(9px)">
+ <div class="sold-card" style="width:min(100%,420px);text-align:center;padding:30px 22px;border-radius:22px;background:linear-gradient(145deg,#173c2d,#101d1b);border:1px solid rgba(74,222,128,.55);box-shadow:0 25px 90px #000b;animation:soldPop .55s cubic-bezier(.2,.9,.25,1.25)">
+  <div style="font-size:58px;line-height:1.2;animation:soldBounce 1s ease-in-out infinite alternate">🎉</div>
+  <div style="font-size:12px;letter-spacing:2px;font-weight:900;color:#86efac;margin:12px 0 8px">LEILÃO VENDIDO!</div>
+  <div style="font-size:25px;font-weight:900;color:#fff;margin-bottom:8px">Parabéns ao comprador!</div>
+  <div id="soldAnnouncementProduct" style="font-size:14px;color:#d1fae5;line-height:1.5"></div>
+  <div id="soldAnnouncementBuyer" style="margin:18px 0;padding:13px;border-radius:12px;background:rgba(0,0,0,.22);font-size:19px;font-weight:850;color:#86efac"></div>
+  <button id="closeSoldAnnouncement" type="button" style="width:100%;padding:13px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:850;font-size:14px">Continuar</button>
+ </div>
+</div>
+<style>@keyframes soldPop{from{opacity:0;transform:translateY(24px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes soldBounce{from{transform:translateY(0) rotate(-7deg)}to{transform:translateY(-9px) rotate(7deg)}}</style>
 <div id="winnerPurchaseNotice" style="display:none;margin:14px 0;padding:15px;background:#102a22;border:1px solid #24845b;border-radius:13px;color:#fff"><b style="display:block;color:#8ee8aa;margin-bottom:6px">🎉 Você venceu um leilão!</b><div id="winnerPurchaseText" style="font-size:13px;line-height:1.5"></div><a id="winnerWhatsApp" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;padding:12px;background:#16a34a;color:#fff;text-decoration:none;border-radius:9px;font-weight:800">Enviar endereço e combinar pagamento pelo WhatsApp</a><small style="display:block;margin-top:8px;color:#b9d7c9;font-size:10px">Este contato aparece somente após a confirmação da venda pelo administrador.</small></div>
 <div class="section-head" style="display:none"><span>PRÓXIMOS</span><b>Produtos seguintes</b></div>
 <div class="gr">
@@ -799,7 +810,8 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     }
     autoBidTimer=setTimeout(next,3500+Math.floor(Math.random()*3500));
   }
-  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async()=>{await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
+  function showSoldAnnouncement(auction){if(!auction||!auction.id||!auction.winner_id||!auction.sold_buyer_name)return;var key="centavos_sold_announcement_"+auction.id;try{if(localStorage.getItem(key)==="1")return;localStorage.setItem(key,"1");}catch(e){}var panel=id("soldAnnouncement");if(!panel)return;id("soldAnnouncementProduct").textContent="Produto: "+(auction.product_name||"Produto do leilão")+" · Valor: "+money(auction.current_bid_cents||0);id("soldAnnouncementBuyer").textContent="Vendido para: "+auction.sold_buyer_name;panel.style.display="flex";}
+  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async(payload)=>{if(payload&&payload.new&&payload.new.status==="finished"&&payload.new.winner_id){showSoldAnnouncement(payload.new);}await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
   function setupTemporaryEntry(){
     var form=id("temporaryForm"),authSubmit=id("authSubmit"),submitText=id("authSubmitText");
     var phoneField=id("phoneField"),phoneInput=id("entryPhone"),userInput=id("entryUser"),passwordInput=id("entryPassword");
@@ -916,6 +928,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
         submitText.textContent=authMode==="signup"?"Criar conta e entrar":"Entrar na minha conta";
       }
     })();
+    id("closeSoldAnnouncement").addEventListener("click",function(){id("soldAnnouncement").style.display="none";});
     id("sessionExit").addEventListener("click",function(){window.location.reload();});
     setMode("signin");
   }
