@@ -740,7 +740,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   function setupPix(){
     var amount=id("pixAmount"),result=id("pixResult"),code=id("pixCode");
     if(!amount)return;
-    function updatePixBonus(){var value=Number(amount.value)||0;var bonus=value>=30?10+2*Math.floor((value-30)/10):0;var preview=id("pixBonusPreview");if(preview)preview.textContent=bonus>0?"Você recebe R$ "+(value+bonus).toFixed(2).replace(".",",")+" de saldo (inclui R$ "+bonus.toFixed(2).replace(".",",")+" de bônus).":"Bônus: R$ 0,00";}
+    function updatePixBonus(){var value=Number(amount.value)||0;var bonus=value>30?10+2*Math.floor((value-30)/10):0;var preview=id("pixBonusPreview");if(preview)preview.textContent=bonus>0?"Você recebe R$ "+(value+bonus).toFixed(2).replace(".",",")+" de saldo (inclui R$ "+bonus.toFixed(2).replace(".",",")+" de bônus).":"Bônus: R$ 0,00";}
     amount.addEventListener("input",updatePixBonus);amount.addEventListener("change",function(){if(amount.value!==""&&Number(amount.value)<15)amount.value="15";updatePixBonus();});updatePixBonus();
     id("makePix").addEventListener("click",function(){
       var n=Number(amount.value);
