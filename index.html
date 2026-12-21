@@ -28,7 +28,7 @@ h1 em{color:#ff4d2e;font-style:normal}
 .pr{font-size:26px;font-weight:700;color:#ffb020;font-variant-numeric:tabular-nums}
 .a:not(.big) .pr{font-size:18px}
 .tm{display:inline-block;font-size:12px;font-weight:600;background:#1a1f2b;border:1px solid #2a3141;border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums;margin:4px 0 8px}
-.tm.u{background:#3a1310;border-color:#7a2418;color:#ff8a70}
+.tm.u{background:#7f1d1d!important;border:1px solid #ef4444!important;color:#fff!important;box-shadow:0 0 10px rgba(239,68,68,.35)}
 .b{width:100%;background:#ff4d2e;color:#fff;border:0;border-radius:8px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit}
 .b:disabled{background:#2a3141;color:#7a8497}
 .st{font-size:10.5px;color:#6f7889;margin-top:7px;display:flex;gap:10px}
@@ -816,7 +816,7 @@ h1 em{color:#e9c27d!important}
   function updateBalanceDisplay(){id("sal").textContent=money(balance);}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
-    c.timer.className="tm"+(c.time<6?" u":"");if(c.count)c.count.textContent=c.bids;
+    c.timer.className="tm"+(c.time<=5?" u":"");if(c.count)c.count.textContent=c.bids;
     if(id("peopleCount"))id("peopleCount").textContent=Number(c.participants)||0;
   }
   function addHistory(c,name){
