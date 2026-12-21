@@ -742,7 +742,7 @@ h1 em{color:#e9c27d!important}
         return '<button type="button" data-product-index="'+i+'" style="display:flex;align-items:center;gap:9px;text-align:left;background:#141c2b;border:1px solid #344258;border-radius:9px;padding:8px;color:#fff"><img src="'+String(item.image).replace(/["<>]/g,"")+'" alt="" style="width:54px;height:54px;object-fit:contain;background:#fff;border-radius:6px"><span style="min-width:0;flex:1;font-size:11px"><b style="display:block;line-height:1.35">'+String(item.name).replace(/[<>&"]/g," ")+'</b><small style="color:#aab8cc">'+money(item.price)+' · '+String(item.shop||"Shopee").replace(/[<>&"]/g," ")+'</small></span><b style="color:#8ee8aa">Selecionar</b></button>';
       }).join("");
       Array.from(results.querySelectorAll("button[data-product-index]")).forEach(function(btn){
-        btn.addEventListener("click",function(){var p=products[Number(btn.getAttribute("data-product-index"))];showInternetProduct({name:p.name,image:p.image,category:p.category,price:Number(p.price),url:p.url||"",source:"Shopee",shop:p.shop||""});});
+        btn.addEventListener("click",function(){var p=products[Number(btn.getAttribute("data-product-index"))];showInternetProduct({name:p.name,image:p.image,category:p.category,price:Number(p.price),url:p.url||"",source:"Shopee",shop:p.shop||"",resultElement:btn});});
       });
     }catch(e){results.innerHTML='<small style="color:#ff8b7c">'+String(e.message||"Erro na pesquisa").replace(/[<>&"]/g," ")+'</small>';}
     finally{button.disabled=false;button.textContent="Pesquisar";}
@@ -804,13 +804,13 @@ h1 em{color:#e9c27d!important}
       });
       if(r.error)throw r.error;
       if(!r.data||r.data.success!==true)throw new Error((r.data&&r.data.message)||"Não foi possível adicionar o produto.");
+      if(candidate.resultElement&&candidate.resultElement.parentNode)candidate.resultElement.parentNode.removeChild(candidate.resultElement);
       internetProductCandidate=null;id("internetProductPreview").style.display="none";
-      var searchInput=id("productNameSearch"),searchResults=id("shopeeSearchResults");
-      if(searchInput)searchInput.value="";
-      if(searchResults)searchResults.innerHTML="";
-      msg.style.color="#8ee8aa";msg.textContent="Produto aprovado e adicionado à fila. Pesquise outro produto para o próximo leilão.";
+      msg.style.color="#8ee8aa";msg.textContent="Produto aprovado e adicionado à fila. Selecione outro produto entre os resultados restantes ou faça uma nova pesquisa.";
       await loadProductQueue();
       var card=cards[0];if(card)await loadAuction(card);
+      var searchInput=id("productNameSearch"),searchArea=searchInput&&searchInput.parentElement&&searchInput.parentElement.parentElement;
+      if(searchArea)setTimeout(function(){searchArea.scrollIntoView({behavior:"smooth",block:"center"});if(searchInput)searchInput.focus({preventScroll:true});},150);
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Erro ao adicionar produto.";}
     finally{button.disabled=false;button.textContent="Sim, leiloar";}
   }
