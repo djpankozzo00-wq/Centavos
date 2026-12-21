@@ -808,7 +808,7 @@ body.no-auction #noAuctionNotice{display:flex!important}
     };
     dashboard();
   }
-  function setNoAuctionNotice(show){document.body.classList.toggle("no-auction",!!show);}
+  function setNoAuctionNotice(show){document.body.classList.toggle("no-auction",!!show&&!admin);}
   async function loadAuction(c){
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
