@@ -344,6 +344,28 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
 #noAuctionNotice p{margin:0;color:#b5c1d2;font-size:14px;line-height:1.8}
 body.no-auction> *:not(#noAuctionNotice){display:none!important}
 body.no-auction #noAuctionNotice{display:flex!important}
+
+/* Saldo do usuário sempre visível durante a rolagem */
+.c{
+ position:fixed!important;
+ top:calc(12px + env(safe-area-inset-top, 0px))!important;
+ right:12px!important;
+ z-index:10000!important;
+ margin:0!important;
+ padding:9px 14px!important;
+ border:1px solid rgba(244,189,88,.38)!important;
+ border-radius:999px!important;
+ background:rgba(15,24,39,.94)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.38)!important;
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+ white-space:nowrap;
+}
+.c b{color:#ffc45c!important}
+@media(max-width:420px){
+ .c{top:calc(9px + env(safe-area-inset-top, 0px))!important;right:9px!important;padding:8px 11px!important;font-size:10px!important}
+}
+
 </style>
 </head>
 <body>
