@@ -430,6 +430,13 @@ h1 em{color:#e9c27d!important}
 .c{border-color:rgba(226,187,119,.35)!important;background:rgba(10,25,44,.96)!important}
 #entryError{color:#ffaaa0!important}
 
+
+.live-heading{display:inline-flex;align-items:center;gap:8px}
+.live-status{display:inline-flex;align-items:center;gap:5px;color:#f4c979;font-weight:800;letter-spacing:.4px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.65);animation:livePulse 1.15s infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.65);opacity:1}70%{box-shadow:0 0 0 7px rgba(239,68,68,0);opacity:.78}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.live-dot{animation:none}}
+
 </style>
 </head>
 <body>
@@ -506,7 +513,7 @@ h1 em{color:#e9c27d!important}
 </div>
 <p style="margin:12px 0 18px;padding:12px 14px;border:1px solid rgba(34,197,94,.32);border-radius:11px;background:rgba(34,197,94,.08);color:#d1fae5;font-size:12px;line-height:1.6"><strong style="color:#86efac">🏆 GANHOU O LEILÃO? FIQUE TRANQUILO!</strong><br>Assim que sua vitória for confirmada, aparecerá automaticamente um botão do WhatsApp na tela. Por ele, nossa equipe passará mais informações e combinará com você os detalhes para receber seu produto.</p>
 
-<div class="section-head"><span>DESTAQUE</span><b>Leilão principal</b></div>
+<div class="section-head"><span>DESTAQUE</span><b class="live-heading">Leilão <span class="live-status"><i class="live-dot"></i>AO VIVO</span></b></div>
 <div class="a big">
 <div class="bn"></div>
 <div class="p"><img src="https://cdn.grupoelcorteingles.es/SGFM/dctm/MEDIA03/202009/21/00194482000018____5__1200x1200.jpg?height=1200&impolicy=Resize&width=1200" alt="Console Xbox Series X com controle" loading="lazy"></div>
