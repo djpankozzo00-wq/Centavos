@@ -372,7 +372,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   <div class="buy-head"><span>ADICIONAR SALDO</span><b>PIX</b></div>
   <h2>Comprar saldo</h2>
   <p>Escolha quanto deseja adicionar à sua carteira.</p>
-  <p style="margin:0 0 13px;padding:10px 12px;border:1px solid rgba(142,232,170,.28);border-radius:9px;background:rgba(34,197,94,.09);color:#a8efba;font-size:11px;line-height:1.55"><strong>BÔNUS DE SALDO:</strong> depósitos a partir de R$ 30 já recebem bônus. Quanto maior o valor depositado, maior o bônus que você ganha!</p>
+  <p style="margin:0 0 13px;padding:10px 12px;border:1px solid rgba(142,232,170,.28);border-radius:9px;background:rgba(34,197,94,.09);color:#a8efba;font-size:11px;line-height:1.55"><strong>BÔNUS DE SALDO:</strong> depósitos a partir de R$ 20 já recebem bônus! R$ 20 ganha R$ 5 de bônus. A partir de R$ 30, o bônus é de R$ 10 e aumenta conforme o valor depositado.</p>
   <label for="pixAmount">Valor do saldo (R$)</label>
   <div class="amount-line"><input id="pixAmount" type="number" min="15" step="1" value="15"><span>Mínimo: R$ 15</span></div>
   <small id="pixBonusPreview" style="display:block;margin:8px 0;color:#8ee8aa;font-weight:700">Bônus: R$ 0,00</small>
@@ -742,7 +742,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
   function setupPix(){
     var amount=id("pixAmount"),result=id("pixResult"),code=id("pixCode");
     if(!amount)return;
-    function updatePixBonus(){var value=Number(amount.value)||0;var bonus=value>=30?10+2*Math.floor((value-30)/10):0;var preview=id("pixBonusPreview");if(preview)preview.textContent=bonus>0?"Você recebe R$ "+(value+bonus).toFixed(2).replace(".",",")+" de saldo (inclui R$ "+bonus.toFixed(2).replace(".",",")+" de bônus).":"Bônus: R$ 0,00";}
+    function updatePixBonus(){var value=Number(amount.value)||0;var bonus=value>=30?10+2*Math.floor((value-30)/10):(value>=20?5:0);var preview=id("pixBonusPreview");if(preview)preview.textContent=bonus>0?"Você recebe R$ "+(value+bonus).toFixed(2).replace(".",",")+" de saldo (inclui R$ "+bonus.toFixed(2).replace(".",",")+" de bônus).":"Bônus: R$ 0,00";}
     amount.addEventListener("input",updatePixBonus);amount.addEventListener("change",function(){if(amount.value!==""&&Number(amount.value)<15)amount.value="15";updatePixBonus();});updatePixBonus();
     id("makePix").addEventListener("click",function(){
       var n=Number(amount.value);
