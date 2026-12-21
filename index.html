@@ -346,7 +346,7 @@ body.no-auction> *:not(#noAuctionNotice){display:none!important}
 body.no-auction #noAuctionNotice{display:flex!important}
 
 /* Saldo flutuante, preservando a posição original no cabeçalho */
-body.admin-session .c{display:none!important;}
+body:has(.pn.on) .c{display:none!important;}
 .c{
  position:fixed!important;
  top:18px!important;
