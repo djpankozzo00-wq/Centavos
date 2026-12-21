@@ -336,9 +336,19 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
 #temporaryEntry #entryError{min-height:17px;color:#ff8b7c;font-size:11px;margin-top:9px}
 #temporaryEntry #tabSignup{font-size:12px}
 @media(max-height:650px){#temporaryEntry{align-items:flex-start;padding-top:18px;padding-bottom:18px}}
+
+#noAuctionNotice{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(42,68,105,.55),transparent 55%),linear-gradient(145deg,#080d17,#101b2c 58%,#080d17);text-align:center}
+#noAuctionNotice .notice-card{width:min(100%,440px);padding:34px 25px;background:linear-gradient(150deg,#1a2940,#101827);border:1px solid rgba(244,189,88,.28);border-radius:22px;box-shadow:0 28px 85px rgba(0,0,0,.48)}
+#noAuctionNotice .notice-mark{width:54px;height:54px;margin:0 auto 20px;display:grid;place-items:center;border-radius:17px;background:rgba(244,189,88,.12);border:1px solid rgba(244,189,88,.25);color:#f4bd58;font-size:25px}
+#noAuctionNotice h1{margin:0 0 12px;color:#fff;font-size:clamp(23px,5vw,30px);letter-spacing:-.6px}
+#noAuctionNotice p{margin:0;color:#b5c1d2;font-size:14px;line-height:1.8}
+body.no-auction> *:not(#noAuctionNotice){display:none!important}
+body.no-auction #noAuctionNotice{display:flex!important}
 </style>
 </head>
 <body>
+
+<div id="noAuctionNotice" role="status" aria-live="polite"><section class="notice-card"><div class="notice-mark">⌛</div><h1>O leilão volta em jajá</h1><p>Aguarde alguns minutos ou volte mais tarde.</p></section></div>
 
 <div id="temporaryEntry" aria-label="Acesso ao Leilão de Centavos">
   <section class="entry-card">
@@ -798,6 +808,7 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
     };
     dashboard();
   }
+  function setNoAuctionNotice(show){document.body.classList.toggle("no-auction",!!show);}
   async function loadAuction(c){
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
@@ -813,12 +824,14 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
         if(retry.data){r.data=retry.data;}
       }
       if(!r.data){
+        setNoAuctionNotice(true);
         c.button.textContent="Aguardando próximo leilão";
         c.banner.className="bn on";c.banner.textContent="Preparando o próximo produto...";
         setTimeout(function(){refreshCloud(c);},2500);
         return;
       }
     }
+    setNoAuctionNotice(false);
     const a=r.data,changed=String(c.auctionId||"")!==String(a.id);
     c.auctionId=a.id;
     if(changed){c.advancing=false;c.finalBid=0;activeBots={};mine=0;if(id("me"))id("me").textContent="seus: 0";if(id("peopleCount"))id("peopleCount").textContent="0";if(c.feed)c.feed.innerHTML="";}
