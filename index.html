@@ -781,7 +781,7 @@ h1 em{color:#e9c27d!important}
         }catch(itemError){failed.push("Produto "+(i+1)+": "+(itemError.message||"erro desconhecido"));}
       }
       await loadProductQueue();
-      var card=cards[0];if(card)await loadAuction(card);
+      var card=cards[0];if(card)await loadAuction(card);\n      var searchArea=id("productNameSearch");if(searchArea)setTimeout(function(){searchArea.scrollIntoView({behavior:"smooth",block:"center"});searchArea.focus({preventScroll:true});},150);
       msg.style.color=approved===5?"#8ee8aa":"#ffcf70";
       msg.textContent=approved+" de 5 produtos aprovados e adicionados à fila."+ (failed.length?" Falhas: "+failed.join(" | "):" Cada produto recebeu aleatoriamente uma das porcentagens já configuradas (50%, 60%, 70% ou 80%).");
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Não foi possível concluir a seleção automática.";}
@@ -804,7 +804,10 @@ h1 em{color:#e9c27d!important}
       if(r.error)throw r.error;
       if(!r.data||r.data.success!==true)throw new Error((r.data&&r.data.message)||"Não foi possível adicionar o produto.");
       internetProductCandidate=null;id("internetProductPreview").style.display="none";
-      msg.style.color="#8ee8aa";msg.textContent="Produto aprovado e adicionado aos leilões.";
+      var searchInput=id("productNameSearch"),searchResults=id("shopeeSearchResults");
+      if(searchInput)searchInput.value="";
+      if(searchResults)searchResults.innerHTML="";
+      msg.style.color="#8ee8aa";msg.textContent="Produto aprovado e adicionado à fila. Pesquise outro produto para o próximo leilão.";
       await loadProductQueue();
       var card=cards[0];if(card)await loadAuction(card);
     }catch(e){msg.style.color="#ff8b7c";msg.textContent=e.message||"Erro ao adicionar produto.";}
