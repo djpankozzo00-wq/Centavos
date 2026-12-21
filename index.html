@@ -720,8 +720,12 @@ h1 em{color:#e9c27d!important}
     setProductImage(id("internetProductImage"),candidate.image,candidate.name,candidate.category);
     id("internetProductName").textContent=candidate.name;
     id("internetProductDetails").textContent="Preço de referência: "+money(candidate.price)+" · Fonte: "+candidate.source+(candidate.shop?" · Loja: "+candidate.shop:"");
-    id("internetProductPreview").style.display="block";
+    var preview=id("internetProductPreview");
+    preview.style.display="block";
     updateStartingPreview();
+    setTimeout(function(){
+      preview.scrollIntoView({behavior:"smooth",block:"center"});
+    },100);
   }
   async function searchShopeeProducts(){
     var input=id("productNameSearch"),button=id("searchShopeeProduct"),results=id("shopeeSearchResults");
