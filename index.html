@@ -1032,9 +1032,9 @@ h1 em{color:#e9c27d!important}
         if(r.data&&r.data.placed){await loadAuction(c);await loadBids(c);}
       }catch(e){console.error("Falha no lance automático:",e);}
       if(generation!==autoBidGeneration)return;
-      autoBidTimer=setTimeout(next,4500+Math.floor(Math.random()*4000));
+      autoBidTimer=setTimeout(next,10000+Math.floor(Math.random()*5000));
     }
-    autoBidTimer=setTimeout(next,2500+Math.floor(Math.random()*2500));
+    autoBidTimer=setTimeout(next,10000+Math.floor(Math.random()*5000));
   }
   function showSoldAnnouncement(auction){if(!auction||!auction.id||(!auction.winner_id&&!auction.sold_as_simulation)||!auction.sold_buyer_name)return;var key="centavos_sold_announcement_"+auction.id;try{if(localStorage.getItem(key)==="1")return;localStorage.setItem(key,"1");}catch(e){}var panel=id("soldAnnouncement");if(!panel)return;id("soldAnnouncementProduct").textContent="Produto: "+(auction.product_name||"Produto do leilão")+" · Valor: "+money(auction.current_bid_cents||0);id("soldAnnouncementBuyer").textContent=auction.sold_as_simulation?"VENDIDO — comprador (a): "+auction.sold_buyer_name:"Vendido para: "+auction.sold_buyer_name;panel.style.display="flex";}
   function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async(payload)=>{if(payload&&payload.new&&payload.new.status==="finished"&&(payload.new.winner_id||payload.new.sold_as_simulation)){showSoldAnnouncement(payload.new);}await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).on("postgres_changes",{event:"*",schema:"public",table:"site_controls"},async()=>{try{await loadAuctionPauseState();await refreshCloud(c);}catch(e){console.error("Falha ao sincronizar pausa:",e);}}).subscribe();}
