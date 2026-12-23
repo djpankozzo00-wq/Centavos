@@ -337,12 +337,12 @@ body.authenticated #temporaryEntry{display:none!important;visibility:hidden!impo
 #temporaryEntry #tabSignup{font-size:12px}
 @media(max-height:650px){#temporaryEntry{align-items:flex-start;padding-top:18px;padding-bottom:18px}}
 
-#noAuctionNotice{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(42,68,105,.55),transparent 55%),linear-gradient(145deg,#080d17,#101b2c 58%,#080d17);text-align:center}
+#noAuctionNotice{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,rgba(42,68,105,.55),transparent 55%),linear-gradient(145deg,#080d17,#101b2c 58%,#080d17);text-align:center}
 #noAuctionNotice .notice-card{width:min(100%,440px);padding:34px 25px;background:linear-gradient(150deg,#1a2940,#101827);border:1px solid rgba(244,189,88,.28);border-radius:22px;box-shadow:0 28px 85px rgba(0,0,0,.48)}
 #noAuctionNotice .notice-mark{width:54px;height:54px;margin:0 auto 20px;display:grid;place-items:center;border-radius:17px;background:rgba(244,189,88,.12);border:1px solid rgba(244,189,88,.25);color:#f4bd58;font-size:25px}
 #noAuctionNotice h1{margin:0 0 12px;color:#fff;font-size:clamp(23px,5vw,30px);letter-spacing:-.6px}
 #noAuctionNotice p{margin:0;color:#b5c1d2;font-size:14px;line-height:1.8}
-body.no-auction> *:not(#noAuctionNotice){display:none!important}
+body.no-auction> *:not(#noAuctionNotice):not(#temporaryEntry){display:none!important}
 body.no-auction #noAuctionNotice{display:flex!important}
 
 /* Saldo flutuante, preservando a posição original no cabeçalho */
