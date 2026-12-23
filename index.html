@@ -993,17 +993,22 @@ h1 em{color:#e9c27d!important}
       }
     }
     setNoAuctionNotice(false);
-    const a=r.data,changed=String(c.auctionId||"")!==String(a.id);
+    const a=r.data,changed=String(c.auctionId||"")!==String(a.id),wasActive=c.active;
     c.auctionId=a.id;
     if(changed){c.advancing=false;c.finalBid=0;activeBots={};mine=0;if(id("me"))id("me").textContent="seus: 0";if(id("peopleCount"))id("peopleCount").textContent="0";if(c.feed)c.feed.innerHTML="";}
     c.name.textContent=a.product_name;c.category.textContent=a.product_category||"LEILÃO";
     if(a.product_image){c.image.alt=a.product_name;setProductImage(c.image,a.product_image,a.product_name,a.product_category);}
     c.value=Number(a.current_bid_cents)||0;c.bidIncrementCents=25;c.referencePriceCents=Number(a.reference_price_cents)||0;c.finalSalePriceCents=Number(a.final_sale_price_cents)||0;c.endsAt=new Date(a.ends_at).getTime();
-    c.active=a.status==="active"&&c.endsAt>Date.now();c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
+    c.active=a.status==="active"&&c.endsAt>Date.now()&&!auctionPaused;c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
+    if(auctionPaused&&a.status==="active"){
+      stopAutomaticBids();c.active=false;c.button.disabled=true;c.button.textContent="Leilão pausado";
+      c.banner.className="bn on";c.banner.textContent=admin?"Leilão pausado pelo administrador.":"O leilão volta já, já! Aguarde alguns minutos ou volte mais tarde.";
+      render(c);await loadBids(c);return;
+    }
     c.button.disabled=!c.active;c.button.textContent=c.active?"Dar lance + R$ 0,25":"Tempo encerrado";
     c.banner.className=c.active?"bn":"bn on";c.banner.textContent=c.active?"":"Leilão encerrado";
     render(c);await loadBids(c);
-    if(changed){if(c.active)startAutomaticBids(c);else stopAutomaticBids();}
+    if(c.active&&(changed||!wasActive))startAutomaticBids(c);else if(!c.active)stopAutomaticBids();
     if(admin){try{await loadPendingSaleForAdmin();}catch(adminSaleError){console.error("Falha ao carregar leilão encerrado para venda manual:",adminSaleError);}}
     if(!c.active)finish(c,true);
   }
