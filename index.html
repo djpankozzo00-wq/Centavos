@@ -1032,7 +1032,7 @@ h1 em{color:#e9c27d!important}
         if(r.data&&r.data.placed){await loadAuction(c);await loadBids(c);}
       }catch(e){console.error("Falha no lance automático:",e);}
       if(generation!==autoBidGeneration)return;
-      autoBidTimer=setTimeout(next,10000+Math.floor(Math.random()*4000));
+      autoBidTimer=setTimeout(next,4500+Math.floor(Math.random()*4000));
     }
     autoBidTimer=setTimeout(next,10000+Math.floor(Math.random()*4000));
   }
