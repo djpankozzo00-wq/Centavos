@@ -556,7 +556,6 @@ h1 em{color:#e9c27d!important}
 <button class="x" id="px">×</button>
 <div id="gate"><h2>Painel administrativo</h2><div id="er">Acesso exclusivo para a conta administradora.</div></div>
 <div id="dash" style="display:none">
-<div class="admin-credit" id="auctionPausePanel"><h3>Controle de pausa do site</h3><p>Use quando não houver produtos disponíveis para leiloar. A pausa mostra o aviso somente aos usuários; o administrador continua acessando o site e o painel.</p><div id="auctionPauseStatus" style="font-size:12px;color:#aab8cc;margin:8px 0 10px">Verificando status...</div><button class="b" id="toggleAuctionPause" type="button" style="width:100%">Carregando...</button></div>
 <div id="currentAuctionAdmin"></div>
 <div class="admin-credit" id="realBuyerHistory"><h3>Histórico de compradores reais</h3><p>Vendas confirmadas manualmente pelo administrador, com produto, comprador e valor final.</p><div id="realBuyerHistoryList"><small style="color:#91a0b6">Carregando histórico...</small></div></div>
 <div class="admin-credit" id="productQueuePanel"><h3>Fila de produtos</h3><p>Gere produtos aleatórios. Eles entram na fila e aparecem no site um por vez, sempre depois que o leilão atual terminar.</p><div id="productSearchArea" style="margin:12px 0;padding:12px;background:#0b1220;border:1px solid #344258;border-radius:10px"><label for="productNameSearch" style="display:block;font-size:11px;color:#cbd5e1;margin-bottom:7px">Pesquisar produto pelo nome na Shopee</label><div style="display:flex;gap:7px"><input id="productNameSearch" type="search" placeholder="Ex.: iPhone 15, televisão Samsung..." style="flex:1;min-width:0;background:#141c2b;border:1px solid #344258;border-radius:8px;padding:10px;color:#fff"><button class="b" id="searchShopeeProduct" type="button" style="width:auto;white-space:nowrap">Pesquisar</button></div><div id="shopeeSearchResults" style="display:grid;gap:7px;margin-top:9px"></div></div><button class="b" id="generateRandomProduct" type="button">Selecionar 5 produtos aleatórios e aprovar</button><div id="internetProductPreview" style="display:none;margin-top:12px;padding:12px;background:#0b1220;border:1px solid #3b4b63;border-radius:12px"><img id="internetProductImage" alt="Prévia do produto" style="display:block;width:100%;height:190px;object-fit:contain;background:#fff;border-radius:9px;margin-bottom:10px"><strong id="internetProductName" style="display:block;color:#fff;font-size:14px"></strong><div id="internetProductDetails" style="font-size:11px;color:#aab8cc;margin-top:6px"></div><label for="auctionDiscount" style="display:block;font-size:11px;color:#cbd5e1;margin-top:12px">Desconto sobre o valor de referência</label><select id="auctionDiscount" style="width:100%;background:#141c2b;color:#fff;border:1px solid #344258;border-radius:8px;padding:10px"><option value="50">50% abaixo do valor</option><option value="60">60% abaixo do valor</option><option value="70">70% abaixo do valor</option><option value="80">80% abaixo do valor</option></select><div id="auctionStartingPreview" style="font-size:12px;color:#8ee8aa;margin-top:8px"></div><p style="font-size:11px;color:#ffcf70;margin:10px 0">Deseja adicionar este produto à fila de leilões?</p><div style="display:flex;gap:8px"><button type="button" class="b" id="approveInternetProduct" style="background:#16a34a">Sim, leiloar</button><button type="button" class="b" id="rejectInternetProduct" style="background:#344258">Não, procurar outro</button></div></div><div id="productQueueMessage" style="font-size:11px;margin-top:8px;color:#8ee8aa"></div><div id="productQueueList"><small>Carregando fila...</small></div></div>
@@ -821,7 +820,7 @@ h1 em{color:#e9c27d!important}
     id("productQueueMessage").textContent="Produto recusado. Clique em Ver outro produto aleatório para buscar novamente.";
   }
   var adminPendingAuction=null;
-  var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={},auctionPaused=false;
+  var seconds=15,names=["Mariana Costa","Lucas Almeida","Ana Beatriz","Pedro Henrique","Camila Souza","Gabriel Santos","Juliana Oliveira","Rafael Lima","Beatriz Martins","Matheus Ferreira","Larissa Rodrigues","João Pedro","Isabela Rocha","Felipe Carvalho","Letícia Gomes","Bruno Ribeiro","Amanda Nunes","Thiago Barbosa","Carolina Mendes","Eduardo Cardoso","Vitória Freitas","Gustavo Moreira","Sofia Araujo","Leonardo Teixeira","Manuela Correia","Daniel Monteiro","Helena Castro","André Fernandes","Clara Batista","Rodrigo Dias","Laura Melo","Diego Campos","Luiza Reis","Vinícius Machado","Yasmin Pinto","Marcelo Alves","Nicole Moura","Caio Cunha","Bianca Lopes","Samuel Vieira","Emanuelly Duarte","Igor Nascimento","Rebeca Cavalcanti","Arthur Pires","Melissa Ramos","Enzo Tavares","Gabriela Farias","Davi Barros","Isadora Peixoto","Murilo Andrade","Esther Miranda","Otávio Leal","Heloísa Correia","Renan Xavier","Cecília Borges","Alexandre Moraes","Lívia Coelho","Vitor Hugo","Maria Eduarda","João Victor","Paula Cristina","Carlos Eduardo","Tainá Santos","José Miguel","Mirella Santana","Fernando Costa","Alana Martins","Cauã Oliveira","Priscila Lima","Antônio Carlos","Rayssa Melo","Roberto Silva"],costs=[429900],balance=0,mine=0,admin=false,currentUsername="",cards=[],activeBots={};
   function updateBalanceDisplay(){id("sal").textContent=money(balance);}
   function render(c){
     c.price.textContent=money(c.value);c.timer.textContent="00:"+("0"+Math.max(c.time,0)).slice(-2);
@@ -963,17 +962,11 @@ h1 em{color:#e9c27d!important}
     dashboard();
   }
   function setNoAuctionNotice(show){document.body.classList.toggle("no-auction",!!show&&!admin);}
-  function renderAuctionPauseControls(){var status=id("auctionPauseStatus"),button=id("toggleAuctionPause");if(!status||!button)return;status.textContent=auctionPaused?"PAUSADO — aviso visível somente para usuários.":"ATIVO — site funcionando normalmente.";status.style.color=auctionPaused?"#fbbf24":"#8ee8aa";button.textContent=auctionPaused?"Retomar leilão":"Pausar leilão";button.style.background=auctionPaused?"linear-gradient(135deg,#16a34a,#15803d)":"linear-gradient(135deg,#b45309,#92400e)";}
-  async function loadAuctionPauseState(){var result=await sb.from("site_controls").select("auction_paused").eq("id",true).single();if(result.error)throw result.error;auctionPaused=!!result.data.auction_paused;renderAuctionPauseControls();return auctionPaused;}
-  async function toggleAuctionPause(){var button=id("toggleAuctionPause");if(!admin){showNotice("Acesso restrito ao administrador.");return;}if(button)button.disabled=true;try{var result=await sb.rpc("admin_set_auction_paused",{p_paused:!auctionPaused});if(result.error)throw result.error;auctionPaused=!!(result.data&&result.data.auction_paused);renderAuctionPauseControls();var card=cards[0];if(card)await loadAuction(card);}catch(error){showNotice(error.message||"Não foi possível alterar a pausa.");}finally{if(button)button.disabled=false;renderAuctionPauseControls();}}
   async function loadAuction(c){
-    await loadAuctionPauseState();
-    if(auctionPaused&&!admin){stopAutomaticBids();setNoAuctionNotice(true);c.active=false;c.button.disabled=true;c.button.textContent="Leilão pausado";c.banner.className="bn on";c.banner.textContent="O leilão volta já, já! Aguarde alguns minutos ou volte mais tarde.";return;}
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
     if(!r.data){
       c.active=false;c.button.disabled=true;c.button.textContent="Preparando próximo leilão...";
-      if(auctionPaused&&admin){setNoAuctionNotice(false);c.button.textContent="Site pausado — aguardando produtos";c.banner.className="bn on";c.banner.textContent="Pausa ativada. Usuários verão o aviso de retorno.";return;}
       const latest=await sb.from("auctions").select("id").order("created_at",{ascending:false}).limit(1).maybeSingle();
       if(latest.error)throw latest.error;
       if(latest.data&&latest.data.id){
@@ -981,15 +974,13 @@ h1 em{color:#e9c27d!important}
         if(advance.error)throw advance.error;
         const retry=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
         if(retry.error)throw retry.error;
-        if(retry.data){r.data=retry.data;}
+        if(retry.data)r.data=retry.data;
       }
       if(!r.data){
-        stopAutomaticBids();
-        setNoAuctionNotice(true);
+        stopAutomaticBids();setNoAuctionNotice(true);
         c.button.textContent="Aguardando próximo leilão";
         c.banner.className="bn on";c.banner.textContent="Preparando o próximo produto...";
-        setTimeout(function(){refreshCloud(c);},2500);
-        return;
+        setTimeout(function(){refreshCloud(c);},2500);return;
       }
     }
     setNoAuctionNotice(false);
@@ -999,12 +990,7 @@ h1 em{color:#e9c27d!important}
     c.name.textContent=a.product_name;c.category.textContent=a.product_category||"LEILÃO";
     if(a.product_image){c.image.alt=a.product_name;setProductImage(c.image,a.product_image,a.product_name,a.product_category);}
     c.value=Number(a.current_bid_cents)||0;c.bidIncrementCents=25;c.referencePriceCents=Number(a.reference_price_cents)||0;c.finalSalePriceCents=Number(a.final_sale_price_cents)||0;c.endsAt=new Date(a.ends_at).getTime();
-    c.active=a.status==="active"&&c.endsAt>Date.now()&&!auctionPaused;c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
-    if(auctionPaused&&a.status==="active"){
-      stopAutomaticBids();c.active=false;c.button.disabled=true;c.button.textContent="Leilão pausado";
-      c.banner.className="bn on";c.banner.textContent=admin?"Leilão pausado pelo administrador.":"O leilão volta já, já! Aguarde alguns minutos ou volte mais tarde.";
-      render(c);await loadBids(c);return;
-    }
+    c.active=a.status==="active"&&c.endsAt>Date.now();c.time=Math.max(0,Math.ceil((c.endsAt-Date.now())/1000));
     c.button.disabled=!c.active;c.button.textContent=c.active?"Dar lance + R$ 0,25":"Tempo encerrado";
     c.banner.className=c.active?"bn":"bn on";c.banner.textContent=c.active?"":"Leilão encerrado";
     render(c);await loadBids(c);
@@ -1037,7 +1023,7 @@ h1 em{color:#e9c27d!important}
     autoBidTimer=setTimeout(next,2500+Math.floor(Math.random()*2500));
   }
   function showSoldAnnouncement(auction){if(!auction||!auction.id||(!auction.winner_id&&!auction.sold_as_simulation)||!auction.sold_buyer_name)return;var key="centavos_sold_announcement_"+auction.id;try{if(localStorage.getItem(key)==="1")return;localStorage.setItem(key,"1");}catch(e){}var panel=id("soldAnnouncement");if(!panel)return;id("soldAnnouncementProduct").textContent="Produto: "+(auction.product_name||"Produto do leilão")+" · Valor: "+money(auction.current_bid_cents||0);id("soldAnnouncementBuyer").textContent=auction.sold_as_simulation?"VENDIDO — comprador (a): "+auction.sold_buyer_name:"Vendido para: "+auction.sold_buyer_name;panel.style.display="flex";}
-  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async(payload)=>{if(payload&&payload.new&&payload.new.status==="finished"&&(payload.new.winner_id||payload.new.sold_as_simulation)){showSoldAnnouncement(payload.new);}await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).on("postgres_changes",{event:"*",schema:"public",table:"site_controls"},async()=>{try{await loadAuctionPauseState();await refreshCloud(c);}catch(e){console.error("Falha ao sincronizar pausa:",e);}}).subscribe();}
+  function connectRealtime(c){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("centavos-live").on("postgres_changes",{event:"*",schema:"public",table:"auctions"},async(payload)=>{if(payload&&payload.new&&payload.new.status==="finished"&&(payload.new.winner_id||payload.new.sold_as_simulation)){showSoldAnnouncement(payload.new);}await refreshCloud(c);await loadWonPurchases();}).on("postgres_changes",{event:"*",schema:"public",table:"bids"},async()=>{try{await loadBids(c);await loadWallet();}catch(e){console.error(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:currentUser?"user_id=eq."+currentUser.id:undefined},async()=>{try{await loadWallet();}catch(e){console.error("Atualização do saldo:",e);}}).on("postgres_changes",{event:"*",schema:"public",table:"pix_deposit_requests"},()=>{if(admin)loadPixDeposits();}).subscribe();}
   function setupTemporaryEntry(){
     var form=id("temporaryForm"),authSubmit=id("authSubmit"),submitText=id("authSubmitText");
     var userInput=id("entryUser"),passwordInput=id("entryPassword");
@@ -1186,7 +1172,6 @@ h1 em{color:#e9c27d!important}
     document.querySelector(".l").addEventListener("click",function(){if(!admin)return;taps++;clearTimeout(tapReset);if(taps===5){taps=0;id("pn").className="pn on";id("gate").style.display=admin?"none":"block";id("dash").style.display=admin?"block":"none";id("er").textContent=admin?"Conta administradora autenticada.":"Entre com uma conta autorizada como administradora.";}else{tapReset=setTimeout(function(){taps=0;},2500);}});
     id("og").addEventListener("click",function(){id("pn").className="pn on";id("gate").style.display=admin?"none":"block";id("dash").style.display=admin?"block":"none";id("er").textContent=admin?"Conta administradora autenticada.":"Entre com uma conta autorizada como administradora.";});
     id("px").addEventListener("click",function(){id("pn").className="pn";});
-    id("toggleAuctionPause").addEventListener("click",toggleAuctionPause);
     
     id("grantCredit").addEventListener("click",async function(){
       var username=id("creditUser").value.trim().replace(/\s+/g,"").toLowerCase();
