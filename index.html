@@ -841,10 +841,12 @@ h1 em{color:#e9c27d!important}
   }
   function finish(c,finalReached){
     if(c.advancing||!c.auctionId)return;
+    c.time=0;
+    render(c);
     c.active=false;c.button.disabled=true;
     c.advancing=true;c.button.textContent="Tempo encerrado — próximo produto em instantes";
     c.banner.className="bn on";c.banner.textContent=c.button.textContent;
-    setTimeout(async function(){try{const result=await sb.rpc("advance_auction",{p_auction_id:c.auctionId});if(result.error)throw result.error;await loadAuction(c);}catch(err){console.error("Não foi possível avançar o leilão:",err);c.button.textContent="Aguardando próximo produto";c.banner.textContent="Aguardando sincronização do próximo produto...";c.advancing=false;setTimeout(function(){refreshCloud(c);},2500);}},1800);
+    setTimeout(async function(){try{const result=await sb.rpc("advance_auction",{p_auction_id:c.auctionId});if(result.error)throw result.error;await loadAuction(c);if(!result.data){c.time=0;render(c);c.active=false;c.button.disabled=true;c.button.textContent="Aguardando próximo produto";c.banner.className="bn on";c.banner.textContent="Aguardando o próximo produto...";c.advancing=false;}}catch(err){console.error("Não foi possível avançar o leilão:",err);c.time=0;render(c);c.button.textContent="Aguardando próximo produto";c.banner.textContent="Aguardando sincronização do próximo produto...";c.advancing=false;setTimeout(function(){refreshCloud(c);},2500);}},1800);
   }
   function dashboard(){
     var active=(cards[0]&&cards[0].active)?cards[0]:(adminPendingAuction||cards[0]),box=id("currentAuctionAdmin");
