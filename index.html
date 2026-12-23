@@ -968,7 +968,7 @@ h1 em{color:#e9c27d!important}
   async function toggleAuctionPause(){var button=id("toggleAuctionPause");if(!admin){showNotice("Acesso restrito ao administrador.");return;}if(button)button.disabled=true;try{var result=await sb.rpc("admin_set_auction_paused",{p_paused:!auctionPaused});if(result.error)throw result.error;auctionPaused=!!(result.data&&result.data.auction_paused);renderAuctionPauseControls();var card=cards[0];if(card)await loadAuction(card);}catch(error){showNotice(error.message||"Não foi possível alterar a pausa.");}finally{if(button)button.disabled=false;renderAuctionPauseControls();}}
   async function loadAuction(c){
     await loadAuctionPauseState();
-    if(auctionPaused&&!admin){setNoAuctionNotice(true);c.active=false;c.button.disabled=true;c.button.textContent="Leilão pausado";c.banner.className="bn on";c.banner.textContent="O leilão volta já, já! Aguarde alguns minutos ou volte mais tarde.";return;}
+    if(auctionPaused&&!admin){stopAutomaticBids();setNoAuctionNotice(true);c.active=false;c.button.disabled=true;c.button.textContent="Leilão pausado";c.banner.className="bn on";c.banner.textContent="O leilão volta já, já! Aguarde alguns minutos ou volte mais tarde.";return;}
     const r=await sb.from("auctions").select("*").eq("status","active").order("created_at",{ascending:false}).limit(1).maybeSingle();
     if(r.error)throw r.error;
     if(!r.data){
@@ -984,6 +984,7 @@ h1 em{color:#e9c27d!important}
         if(retry.data){r.data=retry.data;}
       }
       if(!r.data){
+        stopAutomaticBids();
         setNoAuctionNotice(true);
         c.button.textContent="Aguardando próximo leilão";
         c.banner.className="bn on";c.banner.textContent="Preparando o próximo produto...";
@@ -1002,22 +1003,30 @@ h1 em{color:#e9c27d!important}
     c.button.disabled=!c.active;c.button.textContent=c.active?"Dar lance + R$ 0,25":"Tempo encerrado";
     c.banner.className=c.active?"bn":"bn on";c.banner.textContent=c.active?"":"Leilão encerrado";
     render(c);await loadBids(c);
+    if(changed){if(c.active)startAutomaticBids(c);else stopAutomaticBids();}
     if(admin){try{await loadPendingSaleForAdmin();}catch(adminSaleError){console.error("Falha ao carregar leilão encerrado para venda manual:",adminSaleError);}}
     if(!c.active)finish(c,true);
   }
   async function refreshCloud(c){try{await loadAuction(c);await loadWallet();}catch(e){console.error(e);}}
-  var autoBidTimer=null;
-  function startAutomaticBids(c){
+  var autoBidTimer=null,autoBidGeneration=0;
+  function stopAutomaticBids(){
+    autoBidGeneration++;
     if(autoBidTimer)clearTimeout(autoBidTimer);
+    autoBidTimer=null;
+  }
+  function startAutomaticBids(c){
+    stopAutomaticBids();
+    var generation=autoBidGeneration;
     async function next(){
+      if(generation!==autoBidGeneration)return;
+      if(!c.auctionId||!c.active){autoBidTimer=null;return;}
       try{
-        if(c.auctionId&&c.active){
-          const name=names[Math.floor(Math.random()*names.length)];
-          const r=await sb.rpc("auto_place_bid",{p_auction_id:c.auctionId,p_bidder_name:name});
-          if(r.error)console.error("Lance automático:",r.error.message);
-          if(r.data&&r.data.placed){await loadAuction(c);await loadBids(c);}
-        }
+        const name=names[Math.floor(Math.random()*names.length)];
+        const r=await sb.rpc("auto_place_bid",{p_auction_id:c.auctionId,p_bidder_name:name});
+        if(r.error)console.error("Lance automático:",r.error.message);
+        if(r.data&&r.data.placed){await loadAuction(c);await loadBids(c);}
       }catch(e){console.error("Falha no lance automático:",e);}
+      if(generation!==autoBidGeneration)return;
       autoBidTimer=setTimeout(next,4500+Math.floor(Math.random()*4000));
     }
     autoBidTimer=setTimeout(next,2500+Math.floor(Math.random()*2500));
